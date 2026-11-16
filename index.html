@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.52</title>
+<title>AirconTech Field Reports v4.53</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -1030,6 +1030,39 @@
   #view-tc table.tc-table th.col-job { font-size: 17px !important; }
 
   .view-pane { display: none; }
+  /* HVAC checklist */
+  .hv-row { display:grid; grid-template-columns:52px 1fr 264px; align-items:center; gap:0 8px;
+            border-bottom:1px solid #eef1f5; padding:6px 0; font-size:14px; }
+  .hv-row:last-child { border-bottom:0; }
+  .hv-n { color:#7a8899; font-size:13px; }
+  .hv-pfn { display:flex; gap:6px; }
+  .hv-b { flex:1; padding:9px 0; border-radius:7px; border:1.5px solid #cdd5df; background:#fff;
+          font-weight:700; font-size:13px; color:#8a97a8; cursor:pointer; min-width:70px; }
+  .hv-b.hv-P.on { background:#2e9e4f; border-color:#2e9e4f; color:#fff; }
+  .hv-b.hv-F.on { background:#d23c3c; border-color:#d23c3c; color:#fff; }
+  .hv-b.hv-N.on { background:#7a8899; border-color:#7a8899; color:#fff; }
+  .hv-note { grid-column:2 / 4; margin:4px 0 2px; border:1.5px solid #d23c3c; border-radius:6px;
+             padding:8px 10px; font-size:14px; background:#fff6f6 !important; border-color:#d23c3c !important; }
+  .hv-allpass { margin-left:auto; background:#2e9e4f; color:#fff; border:none; border-radius:7px;
+                padding:7px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+  .hv-meas { display:grid; grid-template-columns:1fr 1fr; gap:14px 26px; }
+  .hv-lab { display:block; font-size:11px; letter-spacing:1px; color:#5b6b80; font-weight:700; margin-bottom:6px; }
+  .hv-pair { display:flex; gap:14px; flex-wrap:nowrap; }
+  .hv-step { display:flex; align-items:center; gap:4px; }
+  .hv-step button { width:46px; height:50px; border-radius:10px; border:none; background:#1a3560; color:#fff;
+                    font-size:26px; font-weight:700; cursor:pointer; touch-action:manipulation;
+                    -webkit-user-select:none; user-select:none; }
+  .hv-step button:active { background:#e8a020; color:#0d1b2a; }
+  .hv-step input { width:62px; height:50px; text-align:center; font-size:24px; font-weight:800;
+                   border:1px solid #cdd5df; border-radius:8px; background:#f8fafc; padding:0; }
+  .hv-step input::placeholder { color:#c3cbd6; font-weight:700; opacity:1; }
+  .hv-sub { font-size:11px; color:#8a97a8; text-align:center; margin-top:3px; }
+  @keyframes hvBlink { 0%,100% { background:transparent; } 50% { background:#e8a020; color:#0d1b2a; } }
+  .sidebar-item.hv-blink { animation: hvBlink .6s ease-in-out 3; }
+  #hv-prompt { margin-top:8px; padding:8px 10px; border-radius:7px; background:#eef4ff; border:1px solid #9fb3d1;
+               font-size:13px; color:#1a3560; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  #hv-prompt button { border:none; border-radius:6px; padding:7px 12px; font-weight:700; cursor:pointer; font-size:13px; }
+  @media (max-width: 760px) { .hv-row { grid-template-columns:44px 1fr; } .hv-pfn { grid-column:1 / 3; } .hv-meas { grid-template-columns:1fr; } }
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -1090,7 +1123,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.52</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.53</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -1129,6 +1162,7 @@
       <div class="sidebar-item" id="nav-tc" onclick="switchView('tc')"><span class="icon">⏱</span>Time Card</div>
       <div class="sidebar-item" id="nav-db" onclick="switchView('db')"><span class="icon">🗄</span>Database</div>
       <div class="sidebar-item" id="nav-inhaus" onclick="switchView('inhaus')"><span class="icon">🔥</span>Inhaus Report</div>
+      <div class="sidebar-item" id="nav-hvac" style="display:none" onclick="switchView('hvac')"><span class="icon">❄️</span>HVAC Checklist</div>
       <!-- FLRA hidden on request. Nothing was deleted: the whole section, its
            data and its print layout are intact. Remove style="display:none"
            on this line to bring the tab back. -->
@@ -1413,9 +1447,12 @@
           <div class="form-group">
             <label>Job Type<span class="req-mark">*</span></label>
             <div class="status-row" style="margin-top:6px">
-              <button class="status-btn" id="btn-hvac" onclick="setType('HVAC')">HVAC</button>
+              <button class="status-btn" id="btn-hvac" onclick="setType('HVAC');hvTypePicked()">HVAC</button>
               <button class="status-btn" id="btn-fs" onclick="setType('F/S')">F/S</button>
             </div>
+            <div id="hv-prompt" style="display:none"><span id="hv-prompt-text">❄️ HVAC checklist for this job?</span>
+              <button onclick="hvOpen()" style="background:#1a3560;color:#fff">Open</button>
+              <button id="hv-prompt-no" onclick="hvPromptNo()" style="background:#e8ecf0;color:#333">Not needed</button></div>
           </div>
         </div>
         <hr class="divider">
@@ -1980,6 +2017,81 @@
     </div>
 
   
+
+  <!-- ==================== HVAC CHECKLIST VIEW ==================== -->
+    <!-- A page of the open field report (saved inside it as `hvac`); offered
+         only when the report's Job Type is HVAC. -->
+    <div id="view-hvac" class="view-pane" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div class="section-title" style="margin:0">❄️ A/C &amp; HEAT Inspection Checklist</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button class="btn-add" onclick="hvPrefill()" style="background:#fff;color:#1a3560;border:1.5px solid #1a3560"
+            title="Location and Webasto model from this unit's last checklist">↩ Prefill from history</button>
+          <div id="hv-status" style="font-size:11px;color:#888;white-space:nowrap">Not saved yet — saves with the field report (💾)</div>
+        </div>
+      </div>
+      <div id="hv-link" style="font-size:12px;color:#0b7a3b;margin:2px 0 6px"></div>
+      <div id="hv-root">
+        <div class="card">
+          <div class="card-header">📋 Header <span style="font-weight:400;opacity:.7;font-size:11px;text-transform:none;letter-spacing:0">— from the Field Report</span></div>
+          <div class="card-body">
+            <div class="form-grid cols3">
+              <div class="form-group"><label>Unit #</label><input type="text" id="hv-unit" class="auto-field" readonly></div>
+              <div class="form-group"><label>Date</label><input type="text" id="hv-date" class="auto-field" readonly></div>
+              <div class="form-group"><label>Location</label><div id="dd-hv-loc"></div></div>
+              <div class="form-group"><label>Model #</label><input type="text" id="hv-model" class="auto-field" readonly></div>
+              <div class="form-group"><label>Hours</label><input type="text" id="hv-hours" class="auto-field" readonly></div>
+              <div class="form-group"><label>Work Order #</label><input type="text" id="hv-wo" class="auto-field" readonly></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center">✅ Checklist
+            <button type="button" class="hv-allpass" onclick="hvAllPass()">✓ All Pass</button></div>
+          <div class="card-body" id="hv-items"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">🌡 Readings <span style="font-weight:400;opacity:.7;font-size:11px;text-transform:none;letter-spacing:0">— − / + buttons, hold for fast</span></div>
+          <div class="card-body">
+            <div class="hv-meas">
+              <div><label class="hv-lab">LOW SIDE (psi)</label><div class="hv-pair" data-k="lowS,lowR"></div></div>
+              <div><label class="hv-lab">HIGH SIDE (psi)</label><div class="hv-pair" data-k="highS,highR"></div></div>
+              <div><label class="hv-lab">AMBIENT AIR</label><div class="hv-pair" data-k="amb"></div></div>
+              <div><label class="hv-lab">CAB VENTS ON MED SPEED</label><div class="hv-pair" data-k="heat,ac"></div></div>
+            </div>
+            <div style="font-size:12px;color:#6b7a8c;margin-top:10px">Grey number = starting point (this unit's last reading or a typical one) — it does not print. Tap it to take it as is, or − / + to change. Pressure ±5 (low running ±1), temperature ±1.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center">🔥 Webasto
+            <label style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;text-transform:none;letter-spacing:0;cursor:pointer;color:#fff">
+              <span style="color:#fff !important;font-weight:700">Unit has Webasto</span> <input type="checkbox" id="hv-web-on" onchange="hvWebToggle(this.checked)" style="width:20px;height:20px"></label></div>
+          <div class="card-body" id="hv-web-body" style="display:none">
+            <div class="form-grid cols2" style="margin-bottom:8px">
+              <div class="form-group"><label>Model</label><div id="dd-hv-webmodel"></div></div>
+              <div class="form-group"><label>Stored codes</label><input type="text" id="hv-web-codes" placeholder="None" oninput="hvField('codes',this.value)"></div>
+            </div>
+            <div id="hv-web-items"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">✍️ Comments / Run Test</div>
+          <div class="card-body">
+            <div id="hv-fails" style="display:none;color:#a32020;font-size:13px;margin-bottom:6px;line-height:1.5"></div>
+            <div class="form-group"><label>Comments / Work Required</label>
+              <textarea id="hv-comments" rows="2" oninput="hvField('comments',this.value)" placeholder="Anything else to note"></textarea></div>
+            <div class="form-grid cols2" style="margin-top:10px">
+              <div class="form-group"><label>Run Test</label><div class="hv-pfn" id="hv-run"></div></div>
+              <div class="form-group"><label>Technician</label><input type="text" id="hv-tech" class="auto-field" readonly></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap">
+          <button class="btn-add" onclick="printHvacChecklist()" style="background:var(--accent);color:var(--navy)">🖨 Print HVAC Checklist</button>
+          <span style="font-size:12px;color:#6b7a8c;align-self:center">Also prints after its field report and in the shift package.</span>
+        </div>
+      </div>
+    </div>
 
   <!-- ==================== FLRA VIEW ==================== -->
     <div id="view-flra" class="view-pane" style="display:none">
@@ -2571,6 +2683,7 @@ function rebuildDropdownsAfterDBSave(type) {
     if (all || type === 'templates') { try { renderTemplateSelect(); } catch (e) {} }
     if (all || type === 'partSets')  { try { renderPartSetButtons(); } catch (e) {} }
     if (all || type === 'contacts')  { try { contactRefreshItems(); } catch (e) {} }
+    if (all || type === 'webasto' || type === 'hvacLoc') { try { hvRefreshLists(); } catch (e) {} }
   } catch (e) { console.warn('rebuildDropdownsAfterDBSave:', e); }
 }
 
@@ -3445,6 +3558,11 @@ async function _buildFieldReportPdfBlob(d) {
   [490.4, 502.5, 514.7].forEach(y0 => maskVLine(525.9, y0, y0 + 8.9));
   maskVLine(47.1, 561.6, 578.6);
 
+  // HVAC jobs: the A/C & HEAT checklist follows its field report, so it is
+  // in the report's own print, the supervisor preview and the shift package.
+  try { if (hvShouldPrint(d)) await _drawHvacPage(pdfDoc, d); }
+  catch (e) { console.warn('HVAC page:', e); }
+
   const bytes = await pdfDoc.save();
   return new Blob([bytes], { type: 'application/pdf' });
 }
@@ -3530,6 +3648,8 @@ const DB_KEYS = {
   partSets: 'aircon_db_partsets_v1',
   templates: 'aircon_db_templates_v1',
   contacts: 'aircon_db_contacts_v1',
+  webasto: 'aircon_db_webasto_v1',
+  hvacLoc: 'aircon_db_hvacloc_v1',
   equipmentSeedVer: 'aircon_db_equip_seed_ver',
 };
 
@@ -5050,6 +5170,7 @@ function initForm() {
   // Reset status/type
   jobStatus = ''; jobType = ''; jobOverrides = [];
   window._inhausData = null; window._inhausForm = null;
+  try { const hp = document.getElementById('hv-prompt'); if (hp) hp.dataset.dismissed = ''; hvReset(); } catch (e) {}
   try { if (typeof ihResetForm === 'function' && document.getElementById('ih-frnum')) { ihResetForm(); ihAutoFill(); } } catch (e) {}
   ['btn-completed','btn-incomplete','btn-hvac','btn-fs'].forEach(id => {
     const el = document.getElementById(id);
@@ -5449,6 +5570,7 @@ function collectData() {
     // Inhaus is a page of this report, not a separate document.
     inhaus:        (typeof window._inhausData !== 'undefined' ? window._inhausData : null),
     inhausForm:    (typeof window._inhausForm !== 'undefined' ? window._inhausForm : null),
+    hvac:          (window._hvacData ? JSON.parse(JSON.stringify(window._hvacData)) : null),
     overrides:     (typeof jobOverrides !== 'undefined' ? jobOverrides.slice() : []),
     sysFamily:     v('f-sysfamily'),
     controller:    v('f-controller'),
@@ -5644,6 +5766,7 @@ function populateFormFromReport(r) {
   setVal('f-remaining', r.remaining);
   jobOverrides = Array.isArray(r.overrides) ? r.overrides.slice() : [];
   if (typeof ihLoadForReport === 'function') { try { ihLoadForReport(r); } catch (e) {} }
+  try { hvLoadForReport(r); } catch (e) {}
   if (typeof buildClassificationSelects === 'function') buildClassificationSelects();
   setVal('f-sysfamily', r.sysFamily); setVal('f-controller', r.controller);
   setVal('f-approved', r.approved);
@@ -7328,6 +7451,7 @@ function setType(t) {
   if (t === 'HVAC' && bh) bh.classList.add('selected-completed');
   if (t === 'F/S' && bf) bf.classList.add('selected-completed');
   updateReportNumber();
+  try { hvNavRefresh(); } catch (e) {}
 }
 
 function toggleComplication(name, el) {
@@ -12962,7 +13086,7 @@ function renderDBTable(type) {
 // know a record the newer edit wins. A deletion is a mark with its own
 // timestamp, so it propagates like any other edit instead of being undone by
 // the next device that still has the record.
-var DB_SYNC_TYPES = ['parts', 'technicians', 'trucks', 'equipment', 'partSets', 'templates', 'contacts'];
+var DB_SYNC_TYPES = ['parts', 'technicians', 'trucks', 'equipment', 'partSets', 'templates', 'contacts', 'webasto', 'hvacLoc'];
 
 function dbItemKey(type, item) {
   if (item == null) return '';
@@ -13932,6 +14056,8 @@ function loginAs(role) {
 // Full history, newest first. The one-time popup shows only the entry for the
 // version being opened; the "What's new" item in the menu shows all of them.
 var WHATS_NEW = [
+  { v: '4.53', items: [
+    'HVAC jobs: A/C & HEAT Inspection Checklist \u2014 Pass/Fail/N/A, All Pass, readings with \u2212 / + buttons, Webasto; prints after the field report.' ] },
   { v: '4.44', from: '4.39', items: [
     'Inhaus: tank pictures, PAD dates as numbers (expired in red), \u201c\u29c9 = PAD\u201d copy, inspector filled in.',
     'Search lists stay above the keyboard and keep what you typed.',
@@ -15228,6 +15354,15 @@ function closeDropdown() {
       try { contactRemember(typed); } catch (e) {}
     }
   }
+  // Same for any list that keeps typed entries (HVAC location, Webasto model).
+  if (s && s.commitTyped && s.search && !s._picking) {
+    const typed = s.search.value.trim();
+    if (typed && !(s.filtered || []).some(x => String(x).toLowerCase() === typed.toLowerCase())) {
+      s.input.value = typed; s.selected = { _custom: true, value: typed };
+      s.wrap.classList.add('has-value');
+      try { if (s.onSelect) s.onSelect(s.selected); } catch (e) {}
+    }
+  }
   if (s) { s.wrap.classList.remove('open'); s.dropdown.style.display = 'none'; }
   openDropdownId = null;
   window.removeEventListener('scroll', repositionOpen, true);
@@ -15343,6 +15478,7 @@ function clearForm() {
 
   // Reset status/type
   jobStatus = ''; jobType = ''; jobOverrides = [];
+  try { const hp = document.getElementById('hv-prompt'); if (hp) hp.dataset.dismissed = ''; hvReset(); } catch (e) {}
   ['btn-completed','btn-incomplete','btn-hvac','btn-fs'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('selected-completed','selected-incomplete');
@@ -15994,11 +16130,559 @@ function scrollViewTop() {
   setTimeout(reset, 80);
 }
 
+
+// ── HVAC (A/C & HEAT) inspection checklist ────────────────────────
+// One checklist per field report, kept on the report record as `hvac` - the
+// same way the Inhaus page is - so it saves, syncs and reloads with it. The
+// page is offered only when the report's Job Type is HVAC.
+var HV_ITEMS = [
+  ['1030', 'Visual inspection of heater hoses'],
+  ['1035', 'Visual inspection of A/C hoses'],
+  ['1040', 'Visual inspection of compressor and belt, tensioner, mounting, and wiring harnesses'],
+  ['1045', 'Visual inspection of condenser, mounting, pressurizer and fan motors'],
+  ['1050', 'Coolant taps on engine in good condition.'],
+  ['1000', 'Blower motor works on all speeds'],
+  ['1005', 'Cab air filters checked or replaced'],
+  ['1007', 'Cab pressurizer operation'],
+  ['1010', 'All louvers operational'],
+  ['1015', 'Good airflow from all vents'],
+  ['1020', 'Water valve working in all positions'],
+  ['1025', 'All knobs and switches in good working order'],
+  ['1060', 'Clutch cycle time / duration good'],
+];
+// Readings: the first tap starts from this unit's last value (or a typical
+// one), so an untouched reading stays empty instead of printing a guess.
+var HV_READ = {
+  lowS:  { label: 'static',   step: 5, min: 0,   max: 500, def: 55 },
+  lowR:  { label: 'running',  step: 1, min: 0,   max: 500, def: 18 },
+  highS: { label: 'static',   step: 5, min: 0,   max: 600, def: 60 },
+  highR: { label: 'running',  step: 5, min: 0,   max: 600, def: 120 },
+  amb:   { label: '°C',  step: 1, min: -50, max: 50,  def: 10 },
+  heat:  { label: 'HEAT °C', step: 1, min: 0, max: 99, def: 50 },
+  ac:    { label: 'AC °C',   step: 1, min: -10, max: 40, def: 6 },
+};
+
+function hvBlank() {
+  return { v: 1, loc: '', res: {}, notes: {}, rd: {}, comments: '', run: '',
+           web: { on: false, model: '', vis: '', run: '', codes: '' } };
+}
+function hvData() {
+  if (!window._hvacData) window._hvacData = hvBlank();
+  const d = window._hvacData;
+  d.res = d.res || {}; d.notes = d.notes || {}; d.rd = d.rd || {};
+  d.web = d.web || { on: false };
+  return d;
+}
+function hvHasData(d) {
+  if (!d) return false;
+  return Object.keys(d.res || {}).some(k => d.res[k]) ||
+    Object.keys(d.rd || {}).some(k => d.rd[k] != null && d.rd[k] !== '') ||
+    !!(d.comments || d.run || d.loc || (d.web && d.web.on));
+}
+function hvFailLines(d) {
+  return HV_ITEMS.filter(([n]) => d.res && d.res[n] === 'F')
+    .map(([n, t]) => n + ' — ' + ((d.notes && d.notes[n]) || t));
+}
+
+// ---- shared lists (locations, Webasto models): typed once, kept for all ----
+function hvListItems(type) {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(DB_KEYS[type]) || '[]') || []; } catch (e) {}
+  const out = [], seen = {};
+  list.forEach(n => {
+    n = String(n || '').trim(); const k = n.toLowerCase();
+    if (!n || seen[k] || dbIsDeleted(type, n)) return;
+    seen[k] = 1; out.push(n);
+  });
+  return out.sort((a, b) => a.localeCompare(b));
+}
+function hvListRemember(type, name) {
+  name = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!name) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(DB_KEYS[type]) || '[]') || []; } catch (e) {}
+  const had = list.some(n => String(n).toLowerCase() === name.toLowerCase());
+  if (had && !dbIsDeleted(type, name)) return;
+  if (!had) list.push(name);
+  localStorage.setItem(DB_KEYS[type], JSON.stringify(list));
+  try { dbTouch(type, name, false); dbSyncSchedule(); } catch (e) {}
+  hvRefreshLists();
+}
+function hvListForget(type, name) {
+  name = String(name || '').trim();
+  if (!name) return;
+  const what = type === 'webasto' ? 'Webasto models' : 'locations';
+  if (!confirm('Remove “' + name + '” from ' + what + ' for everyone?')) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(DB_KEYS[type]) || '[]') || []; } catch (e) {}
+  list = list.filter(n => String(n).toLowerCase() !== name.toLowerCase());
+  localStorage.setItem(DB_KEYS[type], JSON.stringify(list));
+  try { dbTouch(type, name, true); dbSyncSchedule(); } catch (e) {}
+  hvRefreshLists();
+  snack('Removed: ' + name);
+}
+function hvRefreshLists() {
+  [['hv-loc', 'hvacLoc'], ['hv-webmodel', 'webasto']].forEach(([id, type]) => {
+    const dd = dropdownRegistry[id];
+    if (dd) dd.setItems(hvListItems(type));
+  });
+}
+function hvMakeDropdown(id, type, field, placeholder) {
+  const old = dropdownRegistry[id];
+  if (old && old.dropdown && old.dropdown.parentNode === document.body) old.dropdown.remove();
+  delete dropdownRegistry[id];
+  createDropdown({
+    id: id, container: 'dd-' + id, items: hvListItems(type), placeholder: placeholder,
+    allowCustom: true, onDelete: n => hvListForget(type, n),
+    onSelect: v => {
+      const val = (v && v._custom) ? v.value : (v || '');
+      if (v && v._custom) hvListRemember(type, val);
+      const d = hvData();
+      if (field === 'loc') d.loc = val; else d.web.model = val;
+      hvSave();
+    }
+  });
+  const s = dropdownRegistry[id];
+  if (s) s.commitTyped = true;
+}
+function hvSetDD(id, val) {
+  const s = dropdownRegistry[id];
+  if (!s) return;
+  s.selected = val ? val : null;
+  s.input.value = val || '';
+  s.wrap.classList.toggle('has-value', !!val);
+}
+
+// ---- page ----
+function hvHeaderVals() {
+  const g = id => (document.getElementById(id)?.value || '').trim();
+  const unitDD = dropdownRegistry['unit'];
+  return {
+    unit: (unitDD && unitDD.input && unitDD.input.value) || '',
+    model: g('f-model'), hours: g('f-hours'), wo: g('f-workorder'),
+    date: g('f-date'), fr: g('f-reportnum'),
+  };
+}
+function hvRender() {
+  const root = document.getElementById('hv-root');
+  if (!root) return;
+  const d = hvData();
+  const h = hvHeaderVals();
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('hv-unit', h.unit); set('hv-model', h.model); set('hv-hours', h.hours);
+  set('hv-wo', h.wo); set('hv-date', h.date);
+  const link = document.getElementById('hv-link');
+  if (link) link.textContent = h.fr ? 'Linked to ' + h.fr : '';
+  hvSetDD('hv-loc', d.loc); hvSetDD('hv-webmodel', d.web.model);
+
+  const pfn = (key, cur) => ['P', 'F', 'N'].map(v =>
+    '<button type="button" class="hv-b hv-' + v + (cur === v ? ' on' : '') + '" onclick="hvPick(\'' + key + '\',\'' + v + '\')">' +
+    ({ P: 'Pass', F: 'Fail', N: 'N/A' })[v] + '</button>').join('');
+  document.getElementById('hv-items').innerHTML = HV_ITEMS.map(([n, t]) =>
+    '<div class="hv-row"><span class="hv-n">' + n + '</span><span class="hv-t">' + escapeHtml(t) + '</span>' +
+    '<span class="hv-pfn">' + pfn(n, d.res[n]) + '</span>' +
+    (d.res[n] === 'F' ? '<input type="text" class="hv-note" placeholder="What is wrong? (goes to Comments)" value="' +
+      escapeHtml(d.notes[n] || '') + '" oninput="hvNote(\'' + n + '\',this.value)">' : '') + '</div>').join('');
+
+  Object.keys(HV_READ).forEach(k => {
+    const el = document.getElementById('hv-v-' + k);
+    if (el && document.activeElement !== el) el.value = (d.rd[k] == null || d.rd[k] === '') ? '' : d.rd[k];
+    if (el) el.placeholder = String(hvStartValue(k));
+  });
+
+  const on = !!d.web.on;
+  const wsw = document.getElementById('hv-web-on'); if (wsw) wsw.checked = on;
+  const wb = document.getElementById('hv-web-body'); if (wb) wb.style.display = on ? '' : 'none';
+  document.getElementById('hv-web-items').innerHTML =
+    [['vis', 'Visual inspection on all Webasto components'], ['run', 'Perform Webasto run test']].map(([k, t]) =>
+      '<div class="hv-row"><span class="hv-n"></span><span class="hv-t">' + t + '</span><span class="hv-pfn">' +
+      pfn('web.' + k, d.web[k]) + '</span></div>').join('');
+  set('hv-web-codes', d.web.codes);
+
+  const fl = hvFailLines(d);
+  const fe = document.getElementById('hv-fails');
+  if (fe) { fe.style.display = fl.length ? '' : 'none'; fe.innerHTML = fl.map(escapeHtml).join('<br>'); }
+  set('hv-comments', d.comments);
+  document.getElementById('hv-run').innerHTML = pfn('run', d.run);
+  const tn = document.getElementById('hv-tech');
+  if (tn) tn.value = hvTechName();
+}
+function hvTechName() {
+  try {
+    const first = (typeof techRows !== 'undefined' && techRows.length) ? techData[techRows[0]] : null;
+    const n = first && first.name ? String(first.name).split(/\s{2,}/)[0].trim() : '';
+    if (n) return n;
+  } catch (e) {}
+  return (sessionStorage.getItem('aircon_user') || '').split(/\s{2,}/)[0].trim();
+}
+function hvPick(key, v) {
+  const d = hvData();
+  if (key === 'run') d.run = d.run === v ? '' : v;
+  else if (key.indexOf('web.') === 0) { const k = key.slice(4); d.web[k] = d.web[k] === v ? '' : v; }
+  else d.res[key] = d.res[key] === v ? '' : v;
+  hvSave(); hvRender();
+  if (d.res[key] === 'F') setTimeout(() => {
+    const rows = document.querySelectorAll('#hv-items .hv-row');
+    const i = HV_ITEMS.findIndex(x => x[0] === key);
+    const inp = rows[i] && rows[i].querySelector('.hv-note');
+    if (inp) inp.focus();
+  }, 30);
+}
+function hvAllPass() {
+  const d = hvData();
+  HV_ITEMS.forEach(([n]) => { if (!d.res[n]) d.res[n] = 'P'; });
+  hvSave(); hvRender();
+  snack('✔ All empty items set to Pass');
+}
+function hvNote(n, v) { hvData().notes[n] = v; hvSave(); hvRenderFails(); }
+function hvRenderFails() {
+  const fl = hvFailLines(hvData());
+  const fe = document.getElementById('hv-fails');
+  if (fe) { fe.style.display = fl.length ? '' : 'none'; fe.innerHTML = fl.map(escapeHtml).join('<br>'); }
+}
+function hvField(k, v) {
+  const d = hvData();
+  if (k === 'comments') d.comments = v;
+  else if (k === 'codes') d.web.codes = v;
+  hvSave();
+}
+function hvWebToggle(on) { hvData().web.on = !!on; hvSave(); hvRender(); }
+
+// Steppers. Hold to repeat; the number itself can also be typed.
+function hvLastReading(k) {
+  const unit = hvHeaderVals().unit;
+  if (!unit) return null;
+  try {
+    const all = loadSavedReports() || [];
+    const cur = window._editingReportId;
+    const hit = all.filter(r => r && r.hvac && r.hvac.rd && r.hvac.rd[k] != null && r.hvac.rd[k] !== '' &&
+        String(r.unit || '').trim() === unit && r.id !== cur)
+      .sort((a, b) => String(b.savedAt || b.date || '').localeCompare(String(a.savedAt || a.date || '')))[0];
+    return hit ? Number(hit.hvac.rd[k]) : null;
+  } catch (e) { return null; }
+}
+// The starting point shown in light grey in an empty box: this unit's last
+// reading, or a typical one. It is only a suggestion and never prints.
+function hvStartValue(k) {
+  const last = hvLastReading(k);
+  return (last != null && !isNaN(last)) ? last : HV_READ[k].def;
+}
+function hvStep(k, dir) {
+  const c = HV_READ[k], d = hvData();
+  let v = d.rd[k];
+  // From the grey suggestion, one step up or down; from a real value, likewise.
+  const base = (v == null || v === '' || isNaN(Number(v))) ? hvStartValue(k) : Number(v);
+  v = base + dir * c.step;
+  d.rd[k] = Math.max(c.min, Math.min(c.max, v));
+  const el = document.getElementById('hv-v-' + k);
+  if (el) el.value = d.rd[k];
+  hvSave();
+}
+var _hvHold = null;
+function hvHoldStart(k, dir, ev) {
+  if (ev) ev.preventDefault();
+  hvHoldStop();
+  hvStep(k, dir);
+  let n = 0;
+  _hvHold = setTimeout(function rep() {
+    hvStep(k, dir); n++;
+    _hvHold = setTimeout(rep, n > 8 ? 60 : 130);
+  }, 450);
+}
+function hvHoldStop() { if (_hvHold) { clearTimeout(_hvHold); _hvHold = null; } }
+document.addEventListener('pointerup', hvHoldStop, true);
+document.addEventListener('pointercancel', hvHoldStop, true);
+// Tap on a grey suggestion = take it as the reading. Tap on a value = type it.
+function hvTapValue(k, el) {
+  const d = hvData();
+  if (d.rd[k] == null || d.rd[k] === '') {
+    d.rd[k] = hvStartValue(k); el.value = d.rd[k]; hvSave(); return;
+  }
+  el.readOnly = false; el.focus(); try { el.select(); } catch (e) {}
+}
+function hvTyped(k, el) {
+  const c = HV_READ[k], d = hvData();
+  const raw = String(el.value || '').trim();
+  if (raw === '') { d.rd[k] = ''; hvSave(); return; }
+  const n = Number(raw.replace(',', '.'));
+  if (isNaN(n)) { el.value = d.rd[k] == null ? '' : d.rd[k]; return; }
+  d.rd[k] = Math.max(c.min, Math.min(c.max, n));
+  el.value = d.rd[k];
+  hvSave();
+}
+
+// ---- saving: written into the open field report, like the Inhaus page ----
+var _hvSaveTimer = null;
+function hvSave() {
+  window._formDirty = true;
+  clearTimeout(_hvSaveTimer);
+  _hvSaveTimer = setTimeout(() => {
+    try {
+      const all = loadSavedReports() || [];
+      const num = (document.getElementById('f-reportnum')?.value || '').trim();
+      let i = findReportIndexById(all, window._editingReportId);
+      if (i < 0 && num) i = all.findIndex(r => r.reportNum === num);
+      const st = document.getElementById('hv-status');
+      if (i < 0) {
+        if (st) { st.textContent = 'Not saved yet — press 💾 Save to keep this page'; st.style.color = '#b35400'; }
+        return;
+      }
+      all[i].hvac = JSON.parse(JSON.stringify(hvData()));
+      storageWriteReports(all);
+      if (st) {
+        st.textContent = 'Saved with ' + (all[i].reportNum || num) + ' · ' +
+          new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        st.style.color = '#0b7a3b';
+      }
+    } catch (e) { console.warn('hvSave:', e); }
+  }, 600);
+}
+function hvLoadForReport(r) {
+  window._hvacData = (r && r.hvac) ? JSON.parse(JSON.stringify(r.hvac)) : null;
+  const st = document.getElementById('hv-status');
+  if (st) {
+    st.textContent = (r && r.reportNum && r.savedAt) ? 'Saved with ' + r.reportNum : 'Not saved yet — saves with the field report (💾)';
+    st.style.color = (r && r.savedAt) ? '#0b7a3b' : '#888';
+  }
+  hvNavRefresh(); hvRender();
+}
+function hvReset() { window._hvacData = null; hvNavRefresh(); hvRender(); }
+
+// Location and Webasto model from this unit's last checklist.
+function hvPrefill() {
+  const unit = hvHeaderVals().unit;
+  if (!unit) { snack('⚠ Select the unit in the Field Report first'); return; }
+  const all = loadSavedReports() || [];
+  const hit = all.filter(r => r && r.hvac && String(r.unit || '').trim() === unit && r.id !== window._editingReportId)
+    .sort((a, b) => String(b.savedAt || b.date || '').localeCompare(String(a.savedAt || a.date || '')))[0];
+  if (!hit) { snack('No previous HVAC checklist for ' + unit); return; }
+  const d = hvData(), p = hit.hvac;
+  if (p.loc) d.loc = p.loc;
+  if (p.web && p.web.on) { d.web.on = true; if (p.web.model) d.web.model = p.web.model; }
+  hvSave(); hvRender();
+  snack('↩ Location and Webasto taken from ' + (hit.date || hit.reportNum || 'last visit') +
+    '. Readings start from its values when you tap − / +.');
+}
+
+// ---- shown only for HVAC jobs ----
+function hvNavRefresh() {
+  const nav = document.getElementById('nav-hvac');
+  // Only for HVAC jobs. A checklist filled before the type was changed is
+  // kept with the report (and comes back with HVAC), it just is not offered.
+  const show = (typeof jobType !== 'undefined' && jobType === 'HVAC');
+  if (nav) nav.style.display = show ? '' : 'none';
+  const pr = document.getElementById('hv-prompt');
+  if (pr) {
+    if (!show || jobType !== 'HVAC') { pr.style.display = 'none'; return; }
+    pr.style.display = (pr.dataset.dismissed === '1' && !hvHasData(window._hvacData)) ? 'none' : '';
+    const t = document.getElementById('hv-prompt-text');
+    if (t) t.textContent = hvHasData(window._hvacData) ? '❄️ HVAC checklist — filled in' : '❄️ HVAC checklist for this job?';
+    const nb = document.getElementById('hv-prompt-no');
+    if (nb) nb.style.display = hvHasData(window._hvacData) ? 'none' : '';
+  }
+  if (!show && window._currentView === 'hvac') switchView('fr');
+}
+// Called from the HVAC button itself (not from loading a report): the menu
+// item blinks three times and a line under Job Type offers to open it.
+function hvTypePicked() {
+  const pr = document.getElementById('hv-prompt');
+  if (pr) pr.dataset.dismissed = '';
+  hvNavRefresh();
+  const nav = document.getElementById('nav-hvac');
+  if (nav && jobType === 'HVAC') {
+    nav.classList.remove('hv-blink'); void nav.offsetWidth; nav.classList.add('hv-blink');
+    setTimeout(() => nav.classList.remove('hv-blink'), 2000);
+  }
+}
+function hvPromptNo() {
+  const pr = document.getElementById('hv-prompt');
+  if (pr) { pr.dataset.dismissed = '1'; pr.style.display = 'none'; }
+}
+function hvOpen() { switchView('hvac'); }
+
+// ---- print ----
+async function printHvacChecklist() {
+  if (typeof PDFLib === 'undefined') { snack('⚠ PDF library not loaded — check your connection'); return; }
+  let win = null;
+  try {
+    win = window.open('', '_blank', 'width=920,height=860,scrollbars=yes');
+    if (win) {
+      win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>HVAC Checklist</title></head>' +
+        '<body style="font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;' +
+        'height:100vh;margin:0;color:#1a3560"><div style="text-align:center">Preparing checklist…<br>' +
+        '<button onclick="window.close();setTimeout(function(){history.back()},150)" style="margin-top:22px;background:#1a3560;' +
+        'color:#fff;border:none;border-radius:8px;padding:12px 26px;font-size:16px;font-weight:700">&#8592; Back</button></div></body></html>');
+      win.document.close();
+    }
+  } catch (e) { win = null; }
+  try {
+    const d = collectData();
+    d.hvac = hvData();
+    const doc = await PDFLib.PDFDocument.create();
+    await _drawHvacPage(doc, d);
+    const bytes = await doc.save();
+    if (!win) { snack('⚠ Pop-ups blocked — allow pop-ups for this site'); return; }
+    _showPdfInWindow(win, bytes, 'HVAC Checklist — ' + (d.unit || hvHeaderVals().unit || ''), 1);
+  } catch (e) {
+    console.error('printHvacChecklist:', e);
+    if (win) try { win.close(); } catch (x) {}
+    snack('⚠ Print failed: ' + e.message);
+  }
+}
+function hvShouldPrint(d) {
+  return !!(d && d.hvac && hvHasData(d.hvac) && (d.type === 'HVAC' || d.jobType === 'HVAC'));
+}
+
+// The paper "A/C & HEAT Inspection Checklist", drawn on a Letter page.
+async function _drawHvacPage(pdfDoc, d) {
+  const h = d.hvac || hvBlank();
+  const page = pdfDoc.addPage([612, 792]);
+  const F = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const FB = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  const rgb = PDFLib.rgb;
+  const BLACK = rgb(0.15, 0.15, 0.15), GREY = rgb(0.85, 0.85, 0.85),
+        INK = rgb(0.10, 0.18, 0.54), RED = rgb(0.75, 0.05, 0.05);
+  const X0 = 50, W = 512;
+  const Y = y => 792 - y;
+  const box = (x, y, w, hh, fill) => page.drawRectangle({ x: x, y: Y(y + hh), width: w, height: hh,
+    borderColor: BLACK, borderWidth: 0.7, color: fill || undefined });
+  const txt = (s, x, y, size, font, color) => page.drawText(String(s), { x: x, y: Y(y), size: size, font: font || F, color: color || BLACK });
+  const tw = (s, size, font) => (font || F).widthOfTextAtSize(String(s), size);
+  const right = (s, xr, y, size, font, color) => txt(s, xr - tw(s, size, font), y, size, font, color);
+  const center = (s, xc, y, size, font, color) => txt(s, xc - tw(s, size, font) / 2, y, size, font, color);
+  const fit = (s, size, maxW) => { s = String(s || ''); while (s && tw(s, size) > maxW) s = s.slice(0, -1); return s; };
+  const wrap = (s, size, maxW) => {
+    const out = []; let line = '';
+    String(s || '').split(/\s+/).forEach(w => {
+      const t = line ? line + ' ' + w : w;
+      if (tw(t, size) > maxW && line) { out.push(line); line = w; } else line = t;
+    });
+    if (line) out.push(line);
+    return out;
+  };
+  const check = (xc, yc) => page.drawSvgPath('M -5 0 L -1.5 4 L 6 -5', { x: xc, y: Y(yc), borderColor: INK, borderWidth: 1.8 });
+  const cross = (xc, yc) => {
+    page.drawLine({ start: { x: xc - 4.5, y: Y(yc) - 4.5 }, end: { x: xc + 4.5, y: Y(yc) + 4.5 }, thickness: 1.8, color: RED });
+    page.drawLine({ start: { x: xc - 4.5, y: Y(yc) + 4.5 }, end: { x: xc + 4.5, y: Y(yc) - 4.5 }, thickness: 1.8, color: RED });
+  };
+  const COLN = 54, COLM = 56, XM = X0 + W - 3 * COLM;   // marks columns start
+  const marks = (v, y, hh) => {
+    for (let i = 0; i < 3; i++) box(XM + i * COLM, y, COLM, hh);
+    const xc = { P: XM + COLM / 2, F: XM + COLM * 1.5, N: XM + COLM * 2.5 }[v];
+    if (!xc) return;
+    if (v === 'F') cross(xc, y + hh / 2); else check(xc, y + hh / 2);
+  };
+
+  // logo
+  let y = 30;
+  try {
+    if (typeof AIRCON_LOGO_B64 !== 'undefined' && AIRCON_LOGO_B64) {
+      const img = await pdfDoc.embedPng(AIRCON_LOGO_B64);
+      const lh = 44, lw = img.width * lh / img.height;
+      page.drawImage(img, { x: 306 - lw / 2, y: Y(y + lh), width: lw, height: lh });
+    } else center('AIRCON', 306, y + 36, 34, FB);
+  } catch (e) { center('AIRCON', 306, y + 36, 34, FB); }
+  y = 86;
+  box(X0, y, W, 26); center('A/C & HEAT Inspection Checklist', 306, y + 17, 12, F); y += 26;
+
+  const fmtDate = s => s || '';
+  const rows3 = [['Unit #', d.unit, 'Date', fmtDate(d.date)], ['Model #', d.model, 'Hours', d.hours],
+                 ['Work Order #', d.workorder, 'Location', h.loc]];
+  rows3.forEach(r => {
+    box(X0, y, 100, 20, GREY); right(r[0], X0 + 94, y + 14, 9.5);
+    box(X0 + 100, y, 156, 20); txt(fit(r[1], 11, 146), X0 + 106, y + 14.5, 11, F, INK);
+    box(X0 + 256, y, 100, 20, GREY); right(r[2], X0 + 350, y + 14, 9.5);
+    box(X0 + 356, y, 156, 20); txt(fit(r[3], 11, 146), X0 + 362, y + 14.5, 11, F, INK);
+    y += 20;
+  });
+
+  box(X0, y, COLN, 18, GREY); center('Item #', X0 + COLN / 2, y + 12.5, 9.5);
+  box(X0 + COLN, y, XM - X0 - COLN, 18, GREY); center('Checklist Item', (X0 + COLN + XM) / 2, y + 12.5, 9.5);
+  ['Pass', 'Fail', 'N/A'].forEach((t, i) => { box(XM + i * COLM, y, COLM, 18, GREY); center(t, XM + i * COLM + COLM / 2, y + 12.5, 9.5); });
+  y += 18;
+  const TXW = XM - X0 - COLN - 10;
+  HV_ITEMS.forEach(([n, t]) => {
+    const lines = wrap(t, 9.5, TXW);
+    const hh = lines.length > 1 ? 27 : 19;
+    box(X0, y, COLN, hh); center(n, X0 + COLN / 2, y + hh / 2 + 3.5, 9.5);
+    box(X0 + COLN, y, XM - X0 - COLN, hh);
+    lines.forEach((l, i) => txt(l, X0 + COLN + 5, y + (lines.length > 1 ? 11 + i * 11 : 13), 9.5));
+    marks(h.res && h.res[n], y, hh);
+    y += hh;
+  });
+
+  const rd = h.rd || {};
+  const has = k => rd[k] != null && rd[k] !== '';
+  const pair = (a, b) => (has(a) || has(b)) ? (has(a) ? rd[a] : '—') + ' / ' + (has(b) ? rd[b] : '—') : '';
+  const LW = 300, CW = 106;
+  box(X0, y, LW, 18); right('Gauge Reading Static / Running', X0 + LW - 6, y + 12.5, 9.5);
+  box(X0 + LW, y, CW, 18, GREY); center('LOW Side', X0 + LW + CW / 2, y + 12.5, 9.5);
+  box(X0 + LW + CW, y, CW, 18, GREY); center('HIGH Side', X0 + LW + CW * 1.5, y + 12.5, 9.5); y += 18;
+  box(X0, y, LW, 20); box(X0 + LW, y, CW, 20); box(X0 + LW + CW, y, CW, 20);
+  center(pair('lowS', 'lowR'), X0 + LW + CW / 2, y + 14.5, 11, F, INK);
+  center(pair('highS', 'highR'), X0 + LW + CW * 1.5, y + 14.5, 11, F, INK); y += 20;
+  box(X0, y, LW, 20); right('Ambient Air Temperature', X0 + LW - 6, y + 13.5, 9.5);
+  box(X0 + LW, y, CW * 2, 20); if (has('amb')) txt(rd.amb + ' °C', X0 + LW + 6, y + 14.5, 11, F, INK); y += 20;
+  box(X0, y, LW, 20); right('Cab air temperature from vents on med speed', X0 + LW - 6, y + 13.5, 9.5);
+  box(X0 + LW, y, CW, 20); txt('HEAT', X0 + LW + 5, y + 13.5, 9.5);
+  if (has('heat')) txt(rd.heat + ' °C', X0 + LW + 36, y + 14.5, 11, F, INK);
+  box(X0 + LW + CW, y, CW, 20); txt('AC', X0 + LW + CW + 5, y + 13.5, 9.5);
+  if (has('ac')) txt(rd.ac + ' °C', X0 + LW + CW + 24, y + 14.5, 11, F, INK); y += 20;
+
+  const web = (h.web && h.web.on) ? h.web : {};
+  box(X0, y, XM - X0, 18, GREY); center('Webasto Inspection', (X0 + XM) / 2, y + 12.5, 9.5);
+  ['PASS', 'FAIL', 'N/A'].forEach((t, i) => { box(XM + i * COLM, y, COLM, 18, GREY); center(t, XM + i * COLM + COLM / 2, y + 12.5, 9.5); });
+  y += 18;
+  box(X0, y, XM - X0, 19); txt('Model -', X0 + 5, y + 13, 9.5);
+  if (web.model) txt(fit(web.model, 11, 230), X0 + 44, y + 13.5, 11, F, INK);
+  marks('', y, 19); y += 19;
+  [['vis', 'Visual Inspection on all Webasto Components'], ['run', 'Perform Webasto Run Test']].forEach(([k, t]) => {
+    box(X0, y, COLN, 19); box(X0 + COLN, y, XM - X0 - COLN, 19); txt(t, X0 + COLN + 5, y + 13, 9.5);
+    marks(web[k], y, 19); y += 19;
+  });
+  box(X0, y, COLN, 19); box(X0 + COLN, y, W - COLN, 19); txt('Check for Stored Codes', X0 + COLN + 5, y + 13, 9.5);
+  if (web.codes) txt(fit(web.codes, 11, 300), X0 + COLN + 125, y + 13.5, 11, F, INK); y += 19;
+
+  box(X0, y, W, 18, GREY); center('Comments/Work Required', 306, y + 12.5, 9.5); y += 18;
+  const cLines = [];
+  hvFailLines(h).concat(String(h.comments || '').split(/\n/)).forEach(p => { if (String(p).trim()) cLines.push(...wrap(p, 10.5, W - 12)); });
+  const ch = Math.max(44, Math.min(cLines.length, 6) * 13 + 8);
+  box(X0, y, W, ch);
+  cLines.slice(0, 6).forEach((l, i) => txt(l, X0 + 6, y + 15 + i * 13, 10.5, F, INK));
+  y += ch;
+  const SW = XM - X0 - 56;
+  box(X0, y, SW, 22); txt('Technician signature:', X0 + 5, y + 15, 9.5);
+  const tech = String((d.techs && d.techs[0] && d.techs[0].name) || hvTechName() || '').split(/\s{2,}/)[0].trim();
+  if (tech) txt(fit(tech, 11, SW - 110), X0 + 104, y + 15.5, 11, F, INK);
+  box(X0 + SW, y, 56, 22); right('Run Test', X0 + SW + 52, y + 15, 9.5);
+  marks(h.run, y, 22);
+  return page;
+}
+
+function hvInit() {
+  document.querySelectorAll('#view-hvac .hv-pair').forEach(box => {
+    if (box.dataset.built) return;
+    box.dataset.built = '1';
+    box.innerHTML = box.dataset.k.split(',').map(k =>
+      '<div class="hv-stepw"><div class="hv-step">' +
+      '<button type="button" onpointerdown="hvHoldStart(\'' + k + '\',-1,event)">−</button>' +
+      '<input type="text" inputmode="decimal" readonly id="hv-v-' + k + '" onclick="hvTapValue(\'' + k + '\',this)" onchange="hvTyped(\'' + k + '\',this)" onblur="this.readOnly=true">' +
+      '<button type="button" onpointerdown="hvHoldStart(\'' + k + '\',1,event)">+</button></div>' +
+      '<div class="hv-sub">' + HV_READ[k].label + '</div></div>').join('');
+  });
+  if (!dropdownRegistry['hv-loc'] && document.getElementById('dd-hv-loc'))
+    hvMakeDropdown('hv-loc', 'hvacLoc', 'loc', 'Select or type location…');
+  if (!dropdownRegistry['hv-webmodel'] && document.getElementById('dd-hv-webmodel'))
+    hvMakeDropdown('hv-webmodel', 'webasto', 'model', 'Select or type model…');
+  hvRender();
+}
+setTimeout(() => { try { hvInit(); hvNavRefresh(); } catch (e) { console.warn('hvInit:', e); } }, 1500);
+
 function switchView(view) {
   window._currentView = view;
   // A portaled dropdown belongs to the view that opened it.
   if (typeof closeDropdown === 'function') closeDropdown();
-  ['fr','saved','tc','db','inhaus','flra','super'].forEach(v => {
+  ['fr','saved','tc','db','inhaus','hvac','flra','super'].forEach(v => {
     const pane = document.getElementById(`view-${v}`);
     const nav  = document.getElementById(`nav-${v}`);
     if (pane) pane.style.display = (v === view) ? 'block' : 'none';
@@ -16013,6 +16697,7 @@ function switchView(view) {
   if (view === 'db')     renderDBTable('parts');
   if (view === 'flra')   initFLRAView();
   if (view === 'super')  { initSuperFilterTechs(); renderSuggestionsPanel(); }
+  if (view === 'hvac') { try { hvInit(); hvRender(); } catch (e) { console.warn('hvac view:', e); } }
   if (view === 'inhaus') {
     try { ihAutoFill(); } catch(e) {}
     ihAutoFill();
@@ -16930,7 +17615,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.52';
+  const APP_VER = '4.53';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
