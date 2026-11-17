@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.53</title>
+<title>AirconTech Field Reports v4.54</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -1043,6 +1043,13 @@
   .hv-b.hv-N.on { background:#7a8899; border-color:#7a8899; color:#fff; }
   .hv-note { grid-column:2 / 4; margin:4px 0 2px; border:1.5px solid #d23c3c; border-radius:6px;
              padding:8px 10px; font-size:14px; background:#fff6f6 !important; border-color:#d23c3c !important; }
+  .hv-combo { position:relative; }
+  .hv-sug { display:none; position:absolute; left:0; right:0; top:100%; z-index:60; background:#fff;
+            border:1px solid #cdd5df; border-radius:0 0 8px 8px; box-shadow:0 6px 16px rgba(0,0,0,.15); overflow:hidden; }
+  .hv-sug-i { display:flex; align-items:center; justify-content:space-between; padding:11px 12px; font-size:15px;
+              border-top:1px solid #eef1f5; cursor:pointer; }
+  .hv-sug-i:active { background:#eef4ff; }
+  .hv-sug-x { color:#c0392b; font-size:13px; padding:2px 8px; border-radius:4px; }
   .hv-allpass { margin-left:auto; background:#2e9e4f; color:#fff; border:none; border-radius:7px;
                 padding:7px 14px; font-size:13px; font-weight:700; cursor:pointer; }
   .hv-meas { display:grid; grid-template-columns:1fr 1fr; gap:14px 26px; }
@@ -1123,7 +1130,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.53</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.54</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -2038,7 +2045,7 @@
             <div class="form-grid cols3">
               <div class="form-group"><label>Unit #</label><input type="text" id="hv-unit" class="auto-field" readonly></div>
               <div class="form-group"><label>Date</label><input type="text" id="hv-date" class="auto-field" readonly></div>
-              <div class="form-group"><label>Location</label><div id="dd-hv-loc"></div></div>
+              <div class="form-group"><label>Location</label><div class="hv-combo"><input type="text" id="hv-loc" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type or pick a location" onfocus="hvComboOpen('loc')" oninput="hvComboInput('loc')" onblur="hvComboBlur('loc')"><div class="hv-sug" id="hv-sug-loc" onpointerdown="event.preventDefault()"></div></div></div>
               <div class="form-group"><label>Model #</label><input type="text" id="hv-model" class="auto-field" readonly></div>
               <div class="form-group"><label>Hours</label><input type="text" id="hv-hours" class="auto-field" readonly></div>
               <div class="form-group"><label>Work Order #</label><input type="text" id="hv-wo" class="auto-field" readonly></div>
@@ -2068,7 +2075,7 @@
               <span style="color:#fff !important;font-weight:700">Unit has Webasto</span> <input type="checkbox" id="hv-web-on" onchange="hvWebToggle(this.checked)" style="width:20px;height:20px"></label></div>
           <div class="card-body" id="hv-web-body" style="display:none">
             <div class="form-grid cols2" style="margin-bottom:8px">
-              <div class="form-group"><label>Model</label><div id="dd-hv-webmodel"></div></div>
+              <div class="form-group"><label>Model</label><div class="hv-combo"><input type="text" id="hv-webmodel" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type or pick a model" onfocus="hvComboOpen('webmodel')" oninput="hvComboInput('webmodel')" onblur="hvComboBlur('webmodel')"><div class="hv-sug" id="hv-sug-webmodel" onpointerdown="event.preventDefault()"></div></div></div>
               <div class="form-group"><label>Stored codes</label><input type="text" id="hv-web-codes" placeholder="None" oninput="hvField('codes',this.value)"></div>
             </div>
             <div id="hv-web-items"></div>
@@ -16222,10 +16229,72 @@ function hvListForget(type, name) {
   snack('Removed: ' + name);
 }
 function hvRefreshLists() {
-  [['hv-loc', 'hvacLoc'], ['hv-webmodel', 'webasto']].forEach(([id, type]) => {
-    const dd = dropdownRegistry[id];
-    if (dd) dd.setItems(hvListItems(type));
+  ['loc', 'webmodel'].forEach(f => {
+    const box = document.getElementById('hv-sug-' + f);
+    if (box && box.style.display === 'block') hvComboRender(f);
   });
+}
+
+// Location / Webasto model: a plain text box. Typing shows the remembered
+// entries that contain the letters; an empty box shows the most used ones.
+// Whatever is left in the box is remembered for everyone when you move on.
+var HV_COMBO = {
+  loc:      { type: 'hvacLoc', get: d => d.loc || '', set: (d, v) => { d.loc = v; } },
+  webmodel: { type: 'webasto', get: d => d.web.model || '', set: (d, v) => { d.web.model = v; } },
+};
+function hvComboUse(f) {
+  const cnt = {};
+  try {
+    (loadSavedReports() || []).forEach(r => {
+      const h = r && r.hvac; if (!h) return;
+      const v = f === 'loc' ? h.loc : (h.web && h.web.model);
+      if (v) cnt[String(v).toLowerCase()] = (cnt[String(v).toLowerCase()] || 0) + 1;
+    });
+  } catch (e) {}
+  return cnt;
+}
+function hvComboRender(f) {
+  const c = HV_COMBO[f], box = document.getElementById('hv-sug-' + f), inp = document.getElementById('hv-' + f);
+  if (!box || !inp) return;
+  const q = inp.value.trim().toLowerCase();
+  let items = hvListItems(c.type);
+  if (q) items = items.filter(n => n.toLowerCase().includes(q) && n.toLowerCase() !== q);
+  else {
+    const use = hvComboUse(f);
+    items = items.sort((a, b) => (use[b.toLowerCase()] || 0) - (use[a.toLowerCase()] || 0) || a.localeCompare(b));
+  }
+  items = items.slice(0, 6);
+  if (!items.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.innerHTML = items.map(n =>
+    '<div class="hv-sug-i" data-v="' + escapeHtml(n) + '" onclick="hvComboPick(\'' + f + '\',this.dataset.v)">' +
+    '<span>' + escapeHtml(n) + '</span><span class="hv-sug-x" title="Remove for everyone" ' +
+    'onclick="event.stopPropagation();hvListForget(\'' + c.type + '\',this.parentNode.dataset.v)">\u2715</span></div>').join('');
+  box.style.display = 'block';
+}
+function hvComboOpen(f) { hvComboRender(f); }
+function hvComboInput(f) {
+  const c = HV_COMBO[f], inp = document.getElementById('hv-' + f);
+  c.set(hvData(), inp.value.trim());
+  hvSave(); hvComboRender(f);
+}
+function hvComboPick(f, v) {
+  const c = HV_COMBO[f], inp = document.getElementById('hv-' + f);
+  inp.value = v; c.set(hvData(), v); hvSave();
+  const box = document.getElementById('hv-sug-' + f); if (box) box.style.display = 'none';
+  try { inp.blur(); } catch (e) {}
+}
+function hvComboBlur(f) {
+  setTimeout(() => {
+    const c = HV_COMBO[f], inp = document.getElementById('hv-' + f);
+    const box = document.getElementById('hv-sug-' + f); if (box) box.style.display = 'none';
+    if (!inp) return;
+    let v = inp.value.trim().replace(/\s+/g, ' ');
+    if (!v) { c.set(hvData(), ''); hvSave(); return; }
+    // Same entry in another case: the remembered spelling wins.
+    const same = hvListItems(c.type).find(n => n.toLowerCase() === v.toLowerCase());
+    if (same) v = same; else hvListRemember(c.type, v);
+    inp.value = v; c.set(hvData(), v); hvSave();
+  }, 120);
 }
 function hvMakeDropdown(id, type, field, placeholder) {
   const old = dropdownRegistry[id];
@@ -16273,7 +16342,10 @@ function hvRender() {
   set('hv-wo', h.wo); set('hv-date', h.date);
   const link = document.getElementById('hv-link');
   if (link) link.textContent = h.fr ? 'Linked to ' + h.fr : '';
-  hvSetDD('hv-loc', d.loc); hvSetDD('hv-webmodel', d.web.model);
+  ['loc', 'webmodel'].forEach(f => {
+    const el = document.getElementById('hv-' + f);
+    if (el && document.activeElement !== el) el.value = HV_COMBO[f].get(d);
+  });
 
   const pfn = (key, cur) => ['P', 'F', 'N'].map(v =>
     '<button type="button" class="hv-b hv-' + v + (cur === v ? ' on' : '') + '" onclick="hvPick(\'' + key + '\',\'' + v + '\')">' +
@@ -16670,10 +16742,6 @@ function hvInit() {
       '<button type="button" onpointerdown="hvHoldStart(\'' + k + '\',1,event)">+</button></div>' +
       '<div class="hv-sub">' + HV_READ[k].label + '</div></div>').join('');
   });
-  if (!dropdownRegistry['hv-loc'] && document.getElementById('dd-hv-loc'))
-    hvMakeDropdown('hv-loc', 'hvacLoc', 'loc', 'Select or type location…');
-  if (!dropdownRegistry['hv-webmodel'] && document.getElementById('dd-hv-webmodel'))
-    hvMakeDropdown('hv-webmodel', 'webasto', 'model', 'Select or type model…');
   hvRender();
 }
 setTimeout(() => { try { hvInit(); hvNavRefresh(); } catch (e) { console.warn('hvInit:', e); } }, 1500);
@@ -17615,7 +17683,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.53';
+  const APP_VER = '4.54';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
