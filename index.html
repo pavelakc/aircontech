@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.54</title>
+<title>AirconTech Field Reports v4.55</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -1130,7 +1130,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.54</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.55</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -7665,6 +7665,15 @@ function renderLoginShift(reguess) {
     ('Required at shift change \u2014 tap Day or Night' + (hint ? ' (your last report: ' + (hint === 'night' ? 'Night' : 'Day') + ')' : ''));
 }
 
+// While the sign-in screen stays open, the Day/Night question appears and
+// goes away with the shift-change hours by itself.
+setInterval(() => {
+  try {
+    const ov = document.getElementById('login-overlay');
+    if (ov && ov.style.display !== 'none' && !currentUser) renderLoginShift(false);
+  } catch (e) {}
+}, 30000);
+
 function pickLoginShift(type) {
   window._loginShiftType = type;
   window._loginShiftManual = true;
@@ -10516,6 +10525,13 @@ async function _iosPdfPage(win, bytes, label) {
 function _showPdfInWindow(win, bytes, label, pages) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
   if (_isIOSDevice()) { _iosPdfPage(win, bytes, label); return; }
+  // Computer: the PDF is shown as is. For printing, its pages are also drawn
+  // as Letter-size pictures on a page with no margins, and the browser prints
+  // that - exactly one sheet per page at 100 %. Printing the framed PDF let
+  // the browser shrink it to fit (about 80 % on the office computer). If the
+  // pictures cannot be made (no connection for pdf.js), the framed PDF prints
+  // as before.
+  const fname = escapeHtml(label.replace(/[^\w\-]+/g, '_')) + '.pdf';
   win.document.open();
   win.document.write(
     '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + escapeHtml(label) + '</title>' +
@@ -10523,17 +10539,41 @@ function _showPdfInWindow(win, bytes, label, pages) {
     '#bar{background:#1a3560;color:#fff;padding:8px 14px 8px 100px;font-size:13px;display:flex;' +
     'align-items:center;gap:12px}#bar button{background:#f0b429;color:#1a3560;border:none;' +
     'border-radius:5px;padding:6px 14px;font-weight:700;cursor:pointer}' +
-    'iframe{border:0;width:100%;height:calc(100% - 37px)}</style></head><body>' +
+    'iframe{border:0;width:100%;height:calc(100% - 37px)}#imgs{display:none}' +
+    '@page{size:8.5in 11in;margin:0}' +
+    '@media print{html,body{height:auto}#bar,iframe{display:none!important}#imgs{display:block!important}' +
+    '.pp{width:8.5in;height:11in;overflow:hidden;page-break-after:always;break-after:page}' +
+    '.pp:last-child{page-break-after:auto;break-after:auto}.pp img{display:block;width:8.5in;height:11in}}' +
+    '</style></head><body>' +
     '<div id="bar"><b>' + escapeHtml(label) + '</b><span>' + pages + ' page(s)</span>' +
-    '<button onclick="document.getElementById(\'pv\').contentWindow.print()">Print</button>' +
+    '<button id="prt" onclick="doPrint()">&#9203; Preparing…</button>' +
     '<button onclick="window.close()" style="background:rgba(255,255,255,.2);color:#fff">← Back</button>' +
     '<a href="' + url + '" target="_blank" style="margin-left:auto;color:#fff;font-size:12px">Open full PDF</a>' +
-    '<a href="' + url + '" download="' + escapeHtml(label.replace(/[^\w\-]+/g, '_')) + '.pdf" ' +
-    'style="color:#fff;font-size:12px">Download</a></div>' +
-    '<iframe id="pv" src="' + url + '"></iframe></body></html>');
+    '<a href="' + url + '" download="' + fname + '" style="color:#fff;font-size:12px">Download</a></div>' +
+    '<iframe id="pv" src="' + url + '"></iframe><div id="imgs"></div>' +
+    '<script>var U=' + JSON.stringify(url) + ',B=' + JSON.stringify(PDFJS_BASE) + ',ST="prep",AUTO=true;' +
+    'var P=document.getElementById("prt");' +
+    'function framePrint(){try{document.getElementById("pv").contentWindow.print()}catch(e){window.print()}}' +
+    'function doPrint(){AUTO=false;if(ST=="ready")window.print();else if(ST=="fail")framePrint();' +
+    'else{P.innerHTML="&#9203; Printing when ready\\u2026";AUTO=true}}' +
+    'function done(ok){ST=ok?"ready":"fail";P.innerHTML="&#128424; Print";if(AUTO)setTimeout(ok?function(){window.print()}:framePrint,60)}' +
+    'async function run(){var L=window.pdfjsLib;if(!L||!window.pdfjsWorker)throw new Error("no pdf.js");' +
+    'L.GlobalWorkerOptions.workerSrc=B+"pdf.worker.min.js";' +
+    'var pdf=await L.getDocument({data:new Uint8Array(await (await fetch(U)).arrayBuffer())}).promise;' +
+    'var box=document.getElementById("imgs");for(var i=1;i<=pdf.numPages;i++){' +
+    'var pg=await pdf.getPage(i),vp=pg.getViewport({scale:3}),c=document.createElement("canvas");' +
+    'c.width=Math.round(vp.width);c.height=Math.round(vp.height);var x=c.getContext("2d");' +
+    'x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;' +
+    'var bl=await new Promise(function(r){c.toBlob(r,"image/png")});c.width=c.height=0;pg.cleanup();' +
+    'var d=document.createElement("div");d.className="pp";var im=new Image();im.src=URL.createObjectURL(bl);' +
+    'try{await im.decode()}catch(e){}d.appendChild(im);box.appendChild(d)}pdf.destroy()}' +
+    'var to=setTimeout(function(){if(ST=="prep")done(false)},15000);' +
+    'function ld(f,cb){var s=document.createElement("script");s.src=B+f;s.onload=cb;' +
+    's.onerror=function(){clearTimeout(to);if(ST=="prep")done(false)};document.head.appendChild(s)}' +
+    'ld("pdf.min.js",function(){ld("pdf.worker.min.js",function(){run().then(function(){clearTimeout(to);' +
+    'if(ST=="prep")done(true)}).catch(function(e){console.warn(e);clearTimeout(to);if(ST=="prep")done(false)})})});' +
+    '<\/script></body></html>');
   win.document.close();
-  const frame = win.document.getElementById('pv');
-  if (frame) frame.onload = () => { try { frame.contentWindow.print(); } catch (e) {} };
 }
 
 // The Time Card button. One page per technician filled in, drawn as a PDF.
@@ -14021,6 +14061,9 @@ function loginAs(role) {
   try {
     const name = document.getElementById('login-name')?.value;
     if (!name) { showLoginError('Select your name'); return; }
+    // Checked against the clock now, not when the sign-in screen was drawn:
+    // a computer left on that screen from 17:50 never showed the question.
+    try { renderLoginShift(false); } catch (e) {}
     const shiftGrp = document.getElementById('login-shift-group');
     if (shiftGrp && shiftGrp.style.display !== 'none' && !window._loginShiftType) {
       showLoginError('Select your shift \u2014 Day or Night');
@@ -17683,7 +17726,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.54';
+  const APP_VER = '4.55';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
