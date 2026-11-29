@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.55</title>
+<title>AirconTech Field Reports v4.56</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -1030,6 +1030,24 @@
   #view-tc table.tc-table th.col-job { font-size: 17px !important; }
 
   .view-pane { display: none; }
+  /* Time Card: start time per technician */
+  .tc-start-chips { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+  .tc-sc { padding:6px 9px; border-radius:6px; border:1px solid #ffc107; background:#fff3cd; color:#1a3560;
+           font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap; }
+  .tc-sc.n { background:#1a3560; color:#fff; border-color:#1a3560; }
+  .tc-sc.on { outline:3px solid #e8a020; outline-offset:1px; }
+  .tc-sc.big { padding:14px 0; font-size:17px; }
+  .tc-sc-other { padding:4px 6px !important; border:1px solid var(--border); border-radius:5px; font-size:12px !important; width:100px !important; flex:0 0 auto; }
+  #tc-rows select { min-width:76px; }
+  .tc-sc-other.on { outline:3px solid #e8a020; }
+  .tc-start-missing { border:2px solid #d23c3c !important; background:#fff6f6 !important; }
+  .tc-start-need { color:#c0392b; font-size:12px; font-weight:700; margin-top:5px; }
+  #tc-view-tabs { gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .tc-vtab { padding:8px 14px; border-radius:8px 8px 0 0; border:none; font-weight:800; font-size:13px;
+             background:#e8ecf2; color:#5b6b80; cursor:pointer; }
+  .tc-vtab.on { background:#1a3560; color:#fff; }
+  .tc-vtab.miss { background:#fbe1e1; color:#b02a2a; }
+  .tc-diff { font-size:10.5px; color:#b35400; font-weight:700; margin-top:2px; white-space:normal; line-height:1.2; }
   /* HVAC checklist */
   .hv-row { display:grid; grid-template-columns:52px 1fr 264px; align-items:center; gap:0 8px;
             border-bottom:1px solid #eef1f5; padding:6px 0; font-size:14px; }
@@ -1130,7 +1148,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.55</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.56</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -1601,7 +1619,7 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
 
             <!-- Tech 1 row -->
-            <div style="background:#f0f4f8;border:1px solid var(--border);border-radius:8px;padding:10px">
+            <div id="tc-tech-slot-1" style="background:#f0f4f8;border:1px solid var(--border);border-radius:8px;padding:10px">
               <div style="font-size:11px;font-weight:700;color:#1a3560;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">👷 Technician 1</div>
               <div class="form-group" style="margin:0 0 8px">
                 <label style="font-size:11px">Name</label>
@@ -1619,7 +1637,7 @@
             </div>
 
             <!-- Tech 2 row -->
-            <div style="background:#f0f4f8;border:1px solid var(--border);border-radius:8px;padding:10px">
+            <div id="tc-tech-slot-2" style="background:#f0f4f8;border:1px solid var(--border);border-radius:8px;padding:10px">
               <div style="font-size:11px;font-weight:700;color:#1a3560;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">👷 Technician 2 <span style="color:#aaa;font-weight:400">(same shift)</span></div>
               <div class="form-group" style="margin:0 0 8px">
                 <label style="font-size:11px">Name</label>
@@ -1638,6 +1656,7 @@
                 <input type="text" id="tc-badge2-manual" placeholder="auto-fill on select" readonly
                   style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:5px;font-size:12px;background:#fff;color:#1a3560;font-weight:600">
               </div>
+              <div id="tc-start-host-2"></div>
             </div>
 
             <!-- Technicians 3 and up. A third person on one job is rare, so the
@@ -1654,7 +1673,7 @@
 
           <!-- Shift Start Time with quick buttons -->
           <div style="margin-top:12px">
-            <label style="font-size:12px;font-weight:600;color:var(--navy);display:block;margin-bottom:6px">Shift Start Time</label>
+            <label id="tc-start1-label" style="font-size:12px;font-weight:600;color:var(--navy);display:block;margin-bottom:6px">Start time — Technician 1</label>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
               <!-- The sun/moon marks belong on the buttons. Splitting them out
                    into headings above the row read as if the presets had lost
@@ -1675,7 +1694,7 @@
                 <span style="font-size:11px;color:var(--muted)">Other</span>
                 <input type="time" id="tc-shift-start" value="07:30"
                   style="padding:5px 6px;border:1px solid var(--border);border-radius:5px;font-size:12px;width:88px"
-                  oninput="this.dataset.userSet=1;tcSyncPresetUI()">
+                  oninput="this.dataset.userSet=1;tcSyncPresetUI();tcSlot1Typed(this.value)">
               </div>
             </div>
           </div>
@@ -1689,6 +1708,7 @@
           <span id="tc-fr-count" style="font-weight:400;font-size:12px;opacity:.8;margin-left:8px"></span>
         </div>
         <div class="card-body">
+          <div id="tc-view-tabs" style="display:none"></div>
           <table class="tc-table">
             <thead>
               <tr>
@@ -5522,7 +5542,8 @@ function collectData() {
     reg:     cb('reg-'  + id),
     ot:      cb('ot-'   + id),
     stat:    cb('stat-' + id),
-    lockout: cb('lo-'   + id)
+    lockout: cb('lo-'   + id),
+    timeHand: !!(techData && techData[id] && techData[id].timeHand)
   })).filter(t => t.name);
 
   // Unit, Shift, Contact from dropdowns
@@ -7348,8 +7369,8 @@ function addTechRow() {
     <div class="form-group">
       <label>Time In / Out</label>
       <div style="display:flex;gap:6px">
-        <select id="tin-${id}" onchange="techData[${id}].timeIn=this.value;this.dataset.manualEntry='true'" style="flex:1">${timeOptsHtml}</select>
-        <select id="tout-${id}" onchange="techData[${id}].timeOut=this.value;this.dataset.manualEntry='true'" style="flex:1">${timeOptsHtml}</select>
+        <select id="tin-${id}" onchange="techData[${id}].timeIn=this.value;techData[${id}].timeHand=true;this.dataset.manualEntry='true'" style="flex:1">${timeOptsHtml}</select>
+        <select id="tout-${id}" onchange="techData[${id}].timeOut=this.value;techData[${id}].timeHand=true;this.dataset.manualEntry='true'" style="flex:1">${timeOptsHtml}</select>
       </div>
     </div>
     <div class="form-group">
@@ -8388,8 +8409,228 @@ function autoShiftFollowingRows(changedIdx, fromEnd) {
   renderTimeCardRows();
 }
 
+
+// ── Start time per technician ───────────────────────────────────────────
+// Technician 1's start is the card's Shift Start Time; every other
+// technician keeps their own, per date. Their Time Card lines - and their
+// Time In / Out on the field reports - are the same work moved by the
+// difference between the two start times. A technician who signed in chose
+// it at sign-in; one who did not is asked here, and the card stays red and
+// will not print until it is chosen.
+var TC_START_KEY = 'aircon_tc_starts_v1';
+var TC_START_PRESETS = [['06:20', '☀️ 6:20'], ['07:30', '☀️ 7:30'],
+                        ['18:20', '🌙 18:20'], ['19:30', '🌙 19:30']];
+var tcViewSlot = 1;
+
+function tcStartMap() {
+  try { return JSON.parse(localStorage.getItem(TC_START_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function tcStartKey(date, name) {
+  return (date || '') + '|' + String(name || '').split(/\s{2,}/)[0].trim().toLowerCase();
+}
+function tcCardDate() { return document.getElementById('tc-date-start')?.value || ''; }
+function tcStoredStart(name, date) {
+  if (!name) return '';
+  return tcStartMap()[tcStartKey(date || tcCardDate(), name)] || '';
+}
+function tcStoreStart(name, date, t) {
+  if (!name || !date) return;
+  const m = tcStartMap();
+  m[tcStartKey(date, name)] = t || '';
+  if (!t) delete m[tcStartKey(date, name)];
+  // keep about six weeks
+  const cut = addDaysLocal(isoLocalDate(new Date()), -45);
+  Object.keys(m).forEach(k => { if (k.split('|')[0] < cut) delete m[k]; });
+  try { localStorage.setItem(TC_START_KEY, JSON.stringify(m)); } catch (e) {}
+}
+function tcMin(t) {
+  if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function tcFmt(m) {
+  m = ((m % 1440) + 1440) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+function tcSameTech(a, b) {
+  const s = x => String(x || '').split(/\s{2,}/)[0].trim().toLowerCase();
+  return !!s(a) && s(a) === s(b);
+}
+function tcBaseStart() { return document.getElementById('tc-shift-start')?.value || ''; }
+function tcStartForSlot(n) {
+  if (n === 1) return tcBaseStart();
+  return tcStoredStart(tcSlotName(n));
+}
+// Minutes this technician's lines are moved from Technician 1's.
+function tcOffsetForName(name) {
+  if (!name || tcSameTech(name, tcSlotName(1))) return 0;
+  // Measured from where Technician 1's first line actually starts (the card
+  // may have been laid out before the start time was changed).
+  const first = ((timeCardRows || [])[0] || {}).start || tcBaseStart();
+  const st = tcMin(tcStoredStart(name)), b = tcMin(first);
+  if (st == null || b == null) return 0;
+  let d = st - b;
+  if (d > 720) d -= 1440;
+  if (d <= -720) d += 1440;
+  return d;
+}
+function tcShiftTime(t, off) {
+  if (!t || !off) return t || '';
+  const m = tcMin(t);
+  return m == null ? t : tcFmt(m + off);
+}
+function tcMissingStarts() {
+  const out = [];
+  tcAllSlotNumbers().forEach(n => {
+    const nm = tcSlotName(n);
+    if (nm && !tcStartForSlot(n)) out.push(nm.split(/\s{2,}/)[0].trim());
+  });
+  return out;
+}
+function tcBlockIfMissingStarts() {
+  const miss = tcMissingStarts();
+  if (!miss.length) return false;
+  tcStartRefreshUI();
+  snack('⚠ Pick the start time for ' + miss.join(', ') + ' first');
+  const firstRed = document.querySelector('.tc-start-missing');
+  if (firstRed) try { firstRed.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+  return true;
+}
+
+function tcStartChipsHtml(n) {
+  return '<div class="form-group tc-start-box" style="margin:8px 0 0"><label style="font-size:11px">Start time</label>' +
+    '<div class="tc-start-chips" id="tc-start-' + n + '">' +
+    TC_START_PRESETS.map(([t, l]) => '<button type="button" class="tc-sc' + (t >= '12' ? ' n' : '') +
+      '" data-time="' + t + '" onclick="tcPickStart(' + n + ',\'' + t + '\')">' + l + '</button>').join('') +
+    '<input type="time" class="tc-sc-other" title="Other start time" onchange="if(this.value)tcPickStart(' + n + ',this.value)">' +
+    '</div><div class="tc-start-need" id="tc-start-need-' + n + '"></div></div>';
+}
+function tcPickStart(n, t) {
+  const nm = tcSlotName(n);
+  if (n === 1) { tcSetShiftStart(t); return; }
+  if (!nm) { snack('Select technician ' + n + ' first'); return; }
+  tcStoreStart(nm, tcCardDate(), t);
+  tcAfterStartChange();
+}
+function tcAfterStartChange() {
+  tcStartRefreshUI();
+  try { renderTimeCardRows(); } catch (e) {}
+  try { syncTimeCardToReports(); } catch (e) {}
+}
+// Technician 1 changed name or date: use the start they already chose.
+function tcApplySlot1Stored() {
+  const nm = tcSlotName(1), el = document.getElementById('tc-shift-start');
+  const st = tcStoredStart(nm);
+  if (el && st && el.value !== st) { el.value = st; el.dataset.userSet = 1; try { tcSyncPresetUI(st); } catch (e) {} }
+}
+function tcStartRefreshUI() {
+  tcAllSlotNumbers().forEach(n => {
+    const nm = tcSlotName(n);
+    const st = tcStartForSlot(n);
+    const card = n === 1 ? document.getElementById('tc-tech-slot-1') : document.getElementById('tc-tech-slot-' + n);
+    const missing = !!nm && !st;
+    if (card) card.classList.toggle('tc-start-missing', missing);
+    const box = document.getElementById('tc-start-' + n);
+    if (box) {
+      let preset = false;
+      box.querySelectorAll('.tc-sc').forEach(b => { const on = b.dataset.time === st; b.classList.toggle('on', on); if (on) preset = true; });
+      const o = box.querySelector('.tc-sc-other');
+      if (o) { o.value = (st && !preset) ? st : ''; o.classList.toggle('on', !!st && !preset); }
+    }
+    const need = document.getElementById('tc-start-need-' + n);
+    if (need) need.textContent = missing ? '⚠ Pick ' + nm.split(/\s{2,}/)[0].trim() + '’s start time' : '';
+  });
+  const lab = document.getElementById('tc-start1-label');
+  if (lab) {
+    const n1 = tcSlotName(1).split(/\s{2,}/)[0].trim();
+    lab.textContent = 'Start time' + (n1 ? ' — ' + n1 : ' — Technician 1');
+  }
+  tcRenderViewTabs();
+}
+function tcRenderViewTabs() {
+  const host = document.getElementById('tc-view-tabs');
+  if (!host) return;
+  const slots = tcTechSlots();
+  if (slots.length < 2) { host.innerHTML = ''; host.style.display = 'none'; tcViewSlot = 1; return; }
+  if (!slots.some(s => s.n === tcViewSlot)) tcViewSlot = slots[0].n;
+  host.style.display = 'flex';
+  host.innerHTML = slots.map(s => {
+    const st = tcStartForSlot(s.n);
+    const cls = 'tc-vtab' + (s.n === tcViewSlot ? ' on' : '') + (!st ? ' miss' : '');
+    return '<button type="button" class="' + cls + '" onclick="tcViewSlot=' + s.n + ';tcRenderViewTabs();renderTimeCardRows()">' +
+      escapeHtml(s.short) + ' · ' + (st ? st.replace(/^0/, '') : '⚠ start?') + '</button>';
+  }).join('');
+}
+function tcViewOffset() { return tcViewSlot === 1 ? 0 : tcOffsetForName(tcSlotName(tcViewSlot)); }
+
+// Report times a technician set by hand on the report are not overwritten;
+// the card shows ≠ where the report differs from it.
+function tcReportDiff(frNum, name, start, end) {
+  try {
+    const r = (loadSavedReports() || []).find(x => (x.reportNum || '').trim() === String(frNum || '').trim());
+    const t = r && (r.techs || []).find(x => tcSameTech(x.name, name));
+    if (!t || !t.timeHand) return '';
+    if ((t.timeIn || '') === (start || '') && (t.timeOut || '') === (end || '')) return '';
+    return (t.timeIn || '--') + '–' + (t.timeOut || '--');
+  } catch (e) { return ''; }
+}
+
+// Sign-in: once per shift, the technician's own start time.
+setTimeout(() => {
+  try {
+    const h = document.getElementById('tc-start-host-2');
+    if (h && !h.innerHTML) h.innerHTML = tcStartChipsHtml(2);
+    tcStartRefreshUI();
+  } catch (e) {}
+}, 1200);
+
+function tcAskStartOnLogin() {
+  if (!currentUser || currentUser.role === 'supervisor') return;
+  const name = currentUser.name || '';
+  let date = '';
+  try { date = getEffectiveReportDate(); } catch (e) { date = isoLocalDate(new Date()); }
+  if (!name || !date || tcStoredStart(name, date)) return;
+  if (document.getElementById('tc-start-ask')) return;
+  const night = currentUser.shiftType === 'night' ||
+    (!currentUser.shiftType && (new Date().getHours() >= 17 || new Date().getHours() < 5));
+  const order = night ? [2, 3, 0, 1] : [0, 1, 2, 3];
+  const ov = document.createElement('div');
+  ov.id = 'tc-start-ask';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(13,27,42,.6);z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.3)">' +
+    '<div style="font-size:12px;color:#5b6b80">' + escapeHtml(name.split(/\s{2,}/)[0]) + '</div>' +
+    '<div style="font-size:19px;font-weight:800;color:#1a3560;margin:2px 0 12px">Your start time today</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' +
+    order.map(i => { const [t, l] = TC_START_PRESETS[i];
+      return '<button type="button" class="tc-sc big' + (t >= '12' ? ' n' : '') + '" onclick="tcLoginStartPick(\'' + t + '\')">' + l + '</button>'; }).join('') +
+    '</div><div style="margin-top:10px;font-size:13px;color:#5b6b80;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Other: ' +
+    '<input type="time" id="tc-start-ask-other" style="padding:6px 8px;border:1px solid #cdd5df;border-radius:6px" onchange="if(this.value)tcLoginStartPick(this.value)">' +
+    '<span>· asked once per shift, change it in Time Card</span></div>' +
+    '<div style="text-align:right;margin-top:12px"><button type="button" onclick="document.getElementById(\'tc-start-ask\').remove()" ' +
+    'style="background:none;border:none;color:#888;font-size:13px;cursor:pointer;text-decoration:underline">Later</button></div></div>';
+  document.body.appendChild(ov);
+}
+function tcLoginStartPick(t) {
+  const name = currentUser && currentUser.name;
+  let date = '';
+  try { date = getEffectiveReportDate(); } catch (e) { date = isoLocalDate(new Date()); }
+  tcStoreStart(name, date, t);
+  const ov = document.getElementById('tc-start-ask');
+  if (ov) ov.remove();
+  try {
+    if (tcCardDate() === date && tcSameTech(tcSlotName(1), name)) { tcApplySlot1Stored(); tcStartRefreshUI(); }
+  } catch (e) {}
+  snack('✔ Start time ' + t);
+}
+
 function setTcField(idx, field, val) {
   if (!timeCardRows[idx]) return;
+  // Times typed on another technician's tab are moved back onto the card's
+  // own (Technician 1's) line.
+  if ((field === 'start' || field === 'end') && val) {
+    const off = (typeof tcViewOffset === 'function') ? tcViewOffset() : 0;
+    if (off) val = tcShiftTime(val, -off);
+  }
   timeCardRows[idx][field] = val;
   // When start time changes, auto-shift subsequent rows so total stays continuous
   if (field === 'start' && val) {
@@ -8413,10 +8654,14 @@ function syncTimeCardToReports() {
     const r = all[rIdx];
     r.startTime = row.start || '';
     r.endTime   = row.end   || '';
-    if (r.techs && r.techs.length) {
-      r.techs[0].timeIn  = row.start || '';
-      r.techs[0].timeOut = row.end   || '';
-    }
+    // Each technician gets the line moved to their own start time; a time
+    // set by hand on the report stays as it is.
+    (r.techs || []).forEach(t => {
+      if (t.timeHand) return;
+      const off = tcOffsetForName(t.name);
+      t.timeIn  = tcShiftTime(row.start, off) || '';
+      t.timeOut = tcShiftTime(row.end, off) || '';
+    });
     updated++;
   });
   if (updated > 0) {
@@ -8532,6 +8777,8 @@ function tcMoveReportHere(idx) {
 }
 
 function rebuildTimeCard() {
+  try { tcApplySlot1Stored(); } catch (e) {}
+  setTimeout(() => { try { tcStartRefreshUI(); } catch (e) {} }, 0);
   // Auto-fill truck from first matching report
   setTimeout(function() {
     const sel = document.getElementById('tc-truck-manual');
@@ -8768,6 +9015,12 @@ function renderTimeCardRows() {
     return `<select onchange="setTcField(${idx},'${field}',this.value)">${optsHtml}</select>`;
   };
 
+  const _off = (typeof tcViewOffset === 'function') ? tcViewOffset() : 0;
+  const _vname = tcSlotName(tcViewSlot || 1);
+  const _diff = (r) => {
+    const d = tcReportDiff(r.fr, _vname, tcShiftTime(r.start, _off), tcShiftTime(r.end, _off));
+    return d ? '<div class="tc-diff" title="Time on the field report differs">\u2260 report: ' + escapeHtml(d) + '</div>' : '';
+  };
   tbody.innerHTML = timeCardRows.map((r, idx) => `
     <tr id="tc-row-${idx}" draggable="true"
       ondragstart="tcDragStart(event,${idx})"
@@ -8778,8 +9031,8 @@ function renderTimeCardRows() {
         <span style="color:#aaa;cursor:grab;margin-right:4px" title="Drag to reorder">⠿</span>${escapeHtml(r.fr)}
       </td>
       <td class="col-job">${escapeHtml(r.job)}</td>
-      <td class="col-time">${buildSelect(idx, 'start', r.start)}</td>
-      <td class="col-time">${buildSelect(idx, 'end', r.end)}</td>
+      <td class="col-time">${buildSelect(idx, 'start', tcShiftTime(r.start, _off))}${_diff(r)}</td>
+      <td class="col-time">${buildSelect(idx, 'end', tcShiftTime(r.end, _off))}</td>
       <td class="col-hours" id="tc-reg-${idx}" style="text-align:center">—</td>
       <td class="col-hours" style="text-align:center">
         <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
@@ -8808,6 +9061,7 @@ function renderTimeCardRows() {
 function tcPrintTimeCards() {
   const slots = tcTechSlots();
   if (!slots.length) { snack('\u26a0 Select a technician first'); return; }
+  if (tcBlockIfMissingStarts()) return;
   if (!tcSlotName(1)) {
     // printTimeCard() renders slot 1, so a card with slot 1 empty comes out blank.
     snack('\u26a0 Put a technician in the first field to print');
@@ -8818,6 +9072,7 @@ function tcPrintTimeCards() {
 
 // Keeps the count on the button so it is clear before pressing it.
 function updateTcPrintButton() {
+  try { tcStartRefreshUI(); } catch (e) {}
   const b = document.getElementById('btn-tc-print');
   if (!b) return;
   const n = tcTechSlots().length;
@@ -9092,14 +9347,10 @@ async function tcDistribute12h() {
 
   // Persist updated reports
   if (typeof saveSavedReports === 'function') saveSavedReports(allReports);
+  // Each technician's Time In / Out on the reports, from their own start.
+  try { syncTimeCardToReports(); } catch (e) {}
 
-  // Sync changed reports to cloud
-  if (typeof syncPushReport === 'function') {
-    const tcReportNums = new Set(timeCardRows.map(r => r.fr));
-    allReports.filter(r => tcReportNums.has(r.reportNum)).forEach(r => {
-      syncPushReport(r).catch(() => {});
-    });
-  }
+  // (syncTimeCardToReports above sends the changed reports to the cloud.)
 
   // Rebuild TC UI with new times
   renderTimeCardRows();
@@ -9326,7 +9577,8 @@ function tcAddTechSlot() {
       ' style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;font-weight:600"></div>' +
     '<div class="form-group" style="margin:0"><label style="font-size:11px">Badge #</label>' +
       '<input type="text" id="' + ids.badge + '" placeholder="auto-fill on select" readonly' +
-      ' style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:5px;font-size:12px;background:#fff;color:#1a3560;font-weight:600"></div>';
+      ' style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:5px;font-size:12px;background:#fff;color:#1a3560;font-weight:600"></div>' +
+    tcStartChipsHtml(n);
   host.appendChild(div);
 
   createDropdown({
@@ -9421,6 +9673,14 @@ function tcSetShiftStart(time) {
     setTimeout(() => el.classList.remove('tc-flash'), 1100);
   }
   tcSyncPresetUI(time, true);
+  tcSlot1Typed(time);
+}
+function tcSlot1Typed(time) {
+  try {
+    const nm = tcSlotName(1);
+    if (nm && time) tcStoreStart(nm, tcCardDate(), time);
+    tcAfterStartChange();
+  } catch (e) {}
 }
 
 // Marks the chosen preset and clears the others. Called after a press and
@@ -10183,7 +10443,10 @@ function _timeCardModel(techName, badgeNum, truckNum) {
   let totReg = 0, totOt = 0, hasNight = false;
   let fl = { ot: false, stat: false, statName: '' };
   try { fl = tcFlagsFor(techName) || fl; } catch (e) {}
-  const lines = rows.map(r => {
+  let _off = 0;
+  try { _off = tcOffsetForName(techName); } catch (e) {}
+  const lines = rows.map(r0 => {
+    const r = Object.assign({}, r0, { start: tcShiftTime(r0.start, _off), end: tcShiftTime(r0.end, _off) });
     const hrs = (typeof calcHours === 'function') ? calcHours(r.start, r.end) : 0;
     let reg = 0, ot = 0;
     if (hrs > 0) {
@@ -10581,6 +10844,7 @@ function _showPdfInWindow(win, bytes, label, pages) {
 async function printTimeCardsPdf() {
   const slots = (typeof tcTechSlots === 'function') ? tcTechSlots() : [];
   if (!slots.length) { snack('⚠ Select a technician first'); return; }
+  if (tcBlockIfMissingStarts()) return;
   if (typeof PDFLib === 'undefined') {
     return slots.length === 1 ? printTimeCard() : printAllTimeCards();
   }
@@ -10615,6 +10879,7 @@ async function printTimeCardsPdf() {
 }
 
 async function printAllShiftReports() {
+  if (typeof tcBlockIfMissingStarts === 'function' && tcBlockIfMissingStarts()) return;
   // The window has to be opened inside the click itself. Previously it was
   // opened only after every report had been rendered, by which time the user
   // gesture was gone and Safari/Chrome on a tablet silently refused - the
@@ -10731,9 +10996,9 @@ async function printAllShiftReports() {
       // Overlay the row's times here so the package is always current.
       const tcRow = (timeCardRows || []).find(x => (x.fr || '').trim() === (r.reportNum || '').trim());
       if (tcRow && (tcRow.start || tcRow.end)) {
-        r.techs = (r.techs || []).map(t => Object.assign({}, t, {
-          timeIn:  tcRow.start || t.timeIn,
-          timeOut: tcRow.end   || t.timeOut,
+        r.techs = (r.techs || []).map(t => t.timeHand ? t : Object.assign({}, t, {
+          timeIn:  tcShiftTime(tcRow.start, tcOffsetForName(t.name)) || t.timeIn,
+          timeOut: tcShiftTime(tcRow.end,   tcOffsetForName(t.name)) || t.timeOut,
         }));
       }
       try {
@@ -14079,6 +14344,7 @@ function loginAs(role) {
       currentUser.shiftAt = Date.now();
     }
     sessionStorage.setItem('aircon_user', JSON.stringify(currentUser));
+    setTimeout(() => { try { tcAskStartOnLogin(); } catch (e) {} }, 900);
     // The form behind the sign-in screen was started before anyone said which
     // shift it is; a report not yet saved takes the shift just chosen.
     try {
@@ -14106,6 +14372,9 @@ function loginAs(role) {
 // Full history, newest first. The one-time popup shows only the entry for the
 // version being opened; the "What's new" item in the menu shows all of them.
 var WHATS_NEW = [
+  { v: '4.56', items: [
+    'Start time for each technician: asked once per shift at sign-in, chosen in Time Card for anyone who did not sign in.',
+    'Each technician gets their own times on the Time Card and on the field reports; a time changed by hand on a report is kept.' ] },
   { v: '4.53', items: [
     'HVAC jobs: A/C & HEAT Inspection Checklist \u2014 Pass/Fail/N/A, All Pass, readings with \u2212 / + buttons, Webasto; prints after the field report.' ] },
   { v: '4.44', from: '4.39', items: [
@@ -14842,15 +15111,11 @@ function syncTimeFromTimeCard() {
     ids.forEach(id => {
       const inEl = document.getElementById('tin-' + id);
       const outEl = document.getElementById('tout-' + id);
-      if (!inEl) return;
-      if (row.start && !inEl.value && inEl.dataset.manualEntry !== 'true') {
-        setTechTime('tin-' + id, row.start);
-        if (techData[id]) techData[id].timeIn = row.start;
-      }
-      if (row.end && outEl && !outEl.value && outEl.dataset.manualEntry !== 'true') {
-        setTechTime('tout-' + id, row.end);
-        if (techData[id]) techData[id].timeOut = row.end;
-      }
+      if (!inEl || !techData[id] || techData[id].timeHand) return;
+      const off = tcOffsetForName(techData[id].name);
+      const a = tcShiftTime(row.start, off), b = tcShiftTime(row.end, off);
+      if (a) { setTechTime('tin-' + id, a); techData[id].timeIn = a; }
+      if (b && outEl) { setTechTime('tout-' + id, b); techData[id].timeOut = b; }
     });
   } catch (e) {}
 }
@@ -17726,7 +17991,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.55';
+  const APP_VER = '4.56';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
