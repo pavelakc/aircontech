@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.56</title>
+<title>AirconTech Field Reports v4.58</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -277,6 +277,7 @@
   .parts-table tr:last-child td { border-bottom: none; }
   .parts-table tr:hover td { background: #fafbfd; }
 
+  .btn-icon.ih-copy { color:#1a3560; font-weight:900; font-size:19px; border:1.5px solid #9fb3d1; background:#eef3fb; padding:3px 8px; }
   .btn-icon {
     background: none; border: none; cursor: pointer;
     font-size: 16px; color: var(--danger);
@@ -1048,6 +1049,25 @@
   .tc-vtab.on { background:#1a3560; color:#fff; }
   .tc-vtab.miss { background:#fbe1e1; color:#b02a2a; }
   .tc-diff { font-size:10.5px; color:#b35400; font-weight:700; margin-top:2px; white-space:normal; line-height:1.2; }
+  #view-inhaus .btn-add.ih-print-big, .ih-print-big { background:var(--accent) !important; color:var(--navy) !important; font-size:20px !important;
+                  padding:16px 30px !important; font-weight:900 !important; border-radius:10px !important;
+                  box-shadow:0 3px 10px rgba(0,0,0,.25); }
+  #view-inhaus .ih-print-big.wide { display:block; width:100%; max-width:520px; margin:0 auto; }
+  .ih-savebar { display:none; }
+  .ih-savebar.warn, .ih-savebar.ok { display:flex; align-items:center; gap:12px; flex-wrap:wrap; position:sticky; top:0; z-index:40;
+                  margin:0 16px 10px; padding:10px 14px; border-radius:8px; font-size:14px; }
+  .ih-savebar.warn { background:#fff3e0; border:2px solid #e67e22; color:#7a3d00; }
+  .ih-savebar.ok { background:#eaf7ee; border:1px solid #9fd3ad; color:#0b7a3b; font-size:12.5px; padding:6px 14px; }
+  .ih-savebar button { margin-left:auto; background:#1a3560; color:#fff; border:none; border-radius:7px; padding:10px 16px;
+                  font-size:15px; font-weight:800; cursor:pointer; }
+  #tc-ih-warn { margin-top:10px; padding:8px 12px; border-radius:7px; background:#fff8e1; border:1px solid #f0c040;
+                font-size:13px; font-weight:700; color:#7a4b00; }
+  #tc-ih-warn a { color:#1a3560; }
+  .sr-tag { cursor:pointer; }
+  .sr-tag.ih-done { background:#fff1e6; color:#b34700; border-color:#f0a070; }
+  .sr-tag.ih-missing { background:#1a5fb4; color:#fff; border-color:#1a5fb4; filter:hue-rotate(0deg); }
+  .sr-tag { margin-left:6px; background:#eef3fb; color:#1a3560; border:1px solid #9fb3d1; border-radius:3px;
+            padding:0 5px; font-size:10px; font-weight:700; white-space:nowrap; }
   /* HVAC checklist */
   .hv-row { display:grid; grid-template-columns:52px 1fr 264px; align-items:center; gap:0 8px;
             border-bottom:1px solid #eef1f5; padding:6px 0; font-size:14px; }
@@ -1148,7 +1168,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.56</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.58</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -1699,6 +1719,7 @@
             </div>
           </div>
           <div id="tc-12h-warn" class="tc-warn" style="margin-top:10px"></div>
+          <div id="tc-ih-warn" style="display:none"></div>
         </div>
       </div>
 
@@ -1779,10 +1800,12 @@
       style="background:#fff;color:#1a3560;border:1.5px solid #1a3560"
       title="Fill this page from this unit's last visit. Sizes and stamp dates are copied; pressures, hydro dates and seals are not."
       >↩ Prefill from history</button>
+    <button class="btn-add ih-print-big" onclick="printInhausReport()">🖨 Print Inhaus Report</button>
     <div id="ih-status" style="font-size:11px;color:#888;white-space:nowrap">Not saved yet — saves with the field report (💾)</div>
   </div>
 </div>
       <div class="section-sub" style="color:#c0392b;font-style:italic;font-weight:600">This is not to be used as a procedure!</div>
+      <div id="ih-savebar" class="ih-savebar"></div>
 
       <div class="card">
         <div class="card-header">📋 Header</div>
@@ -1794,7 +1817,8 @@
             </div>
             <div class="form-group">
               <label>Unit #</label>
-              <input type="text" id="ih-unit" placeholder="Auto-filled" readonly class="auto-field">
+              <input type="text" id="ih-unit" placeholder="Auto-filled" readonly class="auto-field" style="cursor:not-allowed"
+                onclick="snack('\u2139 Unit comes from the field report. For another unit, go back to that unit\u2019s field report and open Inhaus from there.')">
             </div>
           </div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr;margin-top:12px">
@@ -1922,6 +1946,7 @@
         <div class="card-body">
           <table style="width:100%;border-collapse:collapse">
             <thead><tr>
+              <th style="background:var(--steel);width:44px"></th>
               <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:center;width:50px">Ansul Seal ✓</th>
               <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px">Stamp Date ★</th>
               <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:center;width:60px">TC Stamp ✓</th>
@@ -1943,6 +1968,7 @@
           <table style="width:100%;border-collapse:collapse">
             <thead>
               <tr>
+                <th style="background:var(--steel);width:44px"></th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:center;width:50px">Ansul Seal ✓</th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px">Stamp Date</th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:center;width:60px">TC Stamp ✓</th>
@@ -1965,6 +1991,7 @@
           <table style="width:100%;border-collapse:collapse">
             <thead>
               <tr>
+                <th style="background:var(--steel);width:44px"></th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:center;width:50px">Ansul Seal ✓</th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px">Stamp Date</th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:center;width:60px">TC Stamp ✓</th>
@@ -1987,6 +2014,7 @@
           <table style="width:100%;border-collapse:collapse">
             <thead>
               <tr>
+                <th style="background:var(--steel);width:44px"></th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:center;width:50px">Ansul Seal ✓</th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px">Stamp Date</th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:center;width:60px">TC Stamp ✓</th>
@@ -2009,6 +2037,7 @@
           <table style="width:100%;border-collapse:collapse">
             <thead>
               <tr>
+                <th style="background:var(--steel);width:44px"></th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;text-align:left" title="Manufacture date printed on the hose">Current Hose Date <span style="font-weight:400;opacity:.8">(mfg)</span></th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px">Hose Expiry Date</th>
                 <th style="background:var(--steel);color:#fff;padding:6px 8px;font-size:12px;width:36px"></th>
@@ -2039,7 +2068,7 @@
            from a saved report - so the button only repeated what had already
            happened. The function itself stays and those callers keep it. -->
       <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap">
-        <button class="btn-add" onclick="printInhausReport()" style="background:var(--accent);color:var(--navy)">🖨 Print Inhaus Report</button>
+        <button class="btn-add ih-print-big wide" onclick="printInhausReport()">🖨 Print Inhaus Report</button>
       </div>
     </div>
 
@@ -2323,6 +2352,27 @@
           </div>
         </div>
         <div id="sup-active-filters"></div>
+      </div>
+    </div>
+
+    <!-- Inhaus items coming due -->
+    <div class="card">
+      <div class="card-header">🔥 Inhaus — coming due <span id="sup-ih-count" style="font-weight:400;opacity:.8"></span></div>
+      <div class="card-body">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+          <input type="text" id="sup-ih-search" placeholder="🔍 Unit or item…" oninput="supRenderInhausDue()"
+            style="padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;min-width:200px">
+          <label style="font-size:13px">Due within
+            <select id="sup-ih-months" onchange="supRenderInhausDue()" style="padding:6px;border:1px solid var(--border);border-radius:5px">
+              <option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></label>
+          <span style="font-size:12px;color:#6b7a8c">From each unit's latest Inhaus page · tanks 12-year hydro · PADs 5 years</span>
+        </div>
+        <div style="overflow:auto;max-height:360px">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr style="background:#1a3560;color:#fff"><th style="padding:7px 8px;text-align:left">Unit</th><th style="padding:7px 8px;text-align:left">Item</th>
+            <th style="padding:7px 8px;text-align:left">Due</th><th style="padding:7px 8px;text-align:left">Status</th><th style="padding:7px 8px;text-align:left">Last Inhaus</th></tr></thead>
+          <tbody id="sup-ih-body"></tbody>
+        </table></div>
       </div>
     </div>
 
@@ -5362,6 +5412,11 @@ function findReportIndexById(all, id) {
 }
 
 function saveCurrentReport() {
+  // The Inhaus page as it is now goes into this save.
+  if (window._ihUnsaved) {
+    try { window._inhausForm = ihSnapshot(); window._inhausData = collectInhausData(); } catch (e) {}
+    setTimeout(() => { try { ihAutoSave(); } catch (e) {} }, 500);
+  }
   try { ownClearApplied(); } catch (e) {}
   try {
   // Capture whatever is on the Inhaus page right now, even if the technician
@@ -8329,7 +8384,10 @@ function renderSavedList() {
         return `<div class="saved-item">
           <div class="saved-num" style="${r.isDraft ? 'color:#b35400' : ''}">${escapeHtml(r.reportNum || '—')}${
             r.isDraft ? '<span style="margin-left:6px;background:#b35400;color:#fff;border-radius:3px;'
-              + 'padding:1px 5px;font-size:10px;font-weight:700;letter-spacing:.4px">DRAFT</span>' : ''}</div>
+              + 'padding:1px 5px;font-size:10px;font-weight:700;letter-spacing:.4px">DRAFT</span>' : ''}${
+            ihHasPrintData(r.inhaus) ? '<span class="sr-tag ih-done" title="Open its Inhaus page" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 Inhaus</span>'
+            : ihReportNeedsInhaus(r) ? '<span class="sr-tag ih-missing" title="Inhaus not filled in yet \u2014 tap to fill it in" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 Inhaus?</span>' : ''}${
+            (r.hvac && hvHasData(r.hvac)) ? '<span class="sr-tag" title="Open its A/C &amp; Heat checklist" onclick="event.stopPropagation();srOpenPart(' + i + ',\'hvac\')">\u2744\ufe0f A/C</span>' : ''}</div>
           <div class="saved-meta">
             <strong>Unit ${escapeHtml(r.unit || '—')}</strong> · ${escapeHtml(r.type || '—')} · saved at ${escapeHtml(savedTime)}<br>
             <span style="font-size:11px">${escapeHtml(techNames)}</span>${
@@ -9073,6 +9131,7 @@ function tcPrintTimeCards() {
 // Keeps the count on the button so it is clear before pressing it.
 function updateTcPrintButton() {
   try { tcStartRefreshUI(); } catch (e) {}
+  try { tcInhausWarnRefresh(); } catch (e) {}
   const b = document.getElementById('btn-tc-print');
   if (!b) return;
   const n = tcTechSlots().length;
@@ -11006,6 +11065,11 @@ async function printAllShiftReports() {
         const src = await PDFLib.PDFDocument.load(await blob.arrayBuffer());
         const pages = await merged.copyPages(src, src.getPageIndices());
         pages.forEach(pg => merged.addPage(pg));
+        // Its Inhaus page follows it.
+        if (ihHasPrintData(r.inhaus)) {
+          try { await _drawInhausPage(merged, Object.assign({}, r.inhaus, { frNum: r.reportNum || r.inhaus.frNum, unit: r.unit || r.inhaus.unit })); }
+          catch (e2) { console.warn('Inhaus page in package:', r.reportNum, e2); }
+        }
       } catch (e) {
         // Losing every field report because one of them failed is worse than
         // printing the rest and saying which one was dropped.
@@ -11071,7 +11135,222 @@ async function printAllShiftReports() {
   }
 }
 
-function printInhausReport() {
+
+// ── Inhaus as a PDF ─────────────────────────────────────────────────────
+// The Inhaus page used to be printed by the browser from a web page, so its
+// size depended on the device, Safari printed its address on it, and on some
+// iPads the print dialog never opened. Drawn as a PDF, it prints the same way
+// as the field reports: one landscape Letter sheet (more if very long), through
+// the share sheet on an iPad, and inside the shift package after its report.
+function ihHasPrintData(d) {
+  if (!d) return false;
+  const any = o => o && Object.keys(o).some(k => o[k] === true);
+  return any(d.systemType) || any(d.actuators) || any(d.nozzles) ||
+    (d.a101Dates || []).some(Boolean) || (d.pad210Dates || []).some(Boolean) ||
+    ['dryTanks', 'lvsTanks', 'n2Rows', 'lt30Rows', 'inergenRows', 'co2Rows', 'hoseRows']
+      .some(k => (d[k] || []).some(r => Object.values(r || {}).some(v => String(v == null ? '' : v).trim()))) ||
+    !!String(d.comments || '').trim();
+}
+
+async function _drawInhausPage(pdfDoc, d0) {
+  d0 = d0 || {};
+  const d = Object.assign({}, d0);
+  const { rgb, StandardFonts } = PDFLib;
+  const F = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const FB = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const NV = rgb(0.102, 0.208, 0.376), WHITE = rgb(1, 1, 1), BLACK = rgb(0.1, 0.1, 0.1),
+        GREY = rgb(0.55, 0.55, 0.55), LINE = rgb(0.85, 0.85, 0.85), RED = rgb(0.75, 0.05, 0.05),
+        INK = rgb(0.10, 0.18, 0.54), PALE = rgb(0.94, 0.957, 0.973);
+  const PW = 792, PH = 612, M = 24, GAP = 10, COLW = (PW - 2 * M - GAP) / 2;
+  const T = s => pdfSafeText(String(s == null ? '' : s)) || '';
+  const tw = (s, size, font) => (font || F).widthOfTextAtSize(T(s), size);
+  const fit = (s, size, maxW, font) => { s = T(s); while (s && tw(s, size, font) > maxW) s = s.slice(0, -1); return s; };
+  const fmtD = s => { s = String(s || ''); const p = s.split('-'); return p.length >= 2 && p[0].length === 4 ? p[1] + '/' + p[0] : s; };
+
+  let page, colY;
+  const newPage = () => { page = pdfDoc.addPage([PW, PH]); colY = [M, M]; };
+  const Y = y => PH - y;
+  const txt = (s, x, y, size, font, color) => page.drawText(T(s), { x, y: Y(y), size, font: font || F, color: color || BLACK });
+  const rect = (x, y, w, h, fill, border) => page.drawRectangle({ x, y: Y(y + h), width: w, height: h,
+    color: fill || undefined, borderColor: border || undefined, borderWidth: border ? 0.8 : 0 });
+  const check = (xc, yc) => page.drawSvgPath('M -4 0 L -1.2 3.2 L 4.5 -4', { x: xc, y: Y(yc), borderColor: INK, borderWidth: 1.5 });
+
+  newPage();
+  // Header across the page
+  rect(M, M, PW - 2 * M, 40, PALE, NV);
+  txt('Ansul Fire Suppression Information Sheet', M + 10, M + 18, 15, FB, NV);
+  txt('This is not to be used as a procedure!', M + 10, M + 32, 8.5, F, RED);
+  const fr = 'FR#: ', un = 'Unit#: ';
+  const frX = PW - M - 10 - Math.max(tw(fr, 9, FB) + tw(d.frNum, 12, FB), tw(un, 9, FB) + tw(d.unit, 11, FB));
+  txt(fr, frX, M + 17, 9, FB); txt(d.frNum || '', frX + tw(fr, 9, FB), M + 17, 12, FB, RED);
+  txt(un, frX, M + 32, 9, FB); txt(d.unit || '', frX + tw(un, 9, FB), M + 32, 11, FB, INK);
+  colY = [M + 48, M + 48];
+
+  // A section goes into the shorter column; a very long one starts a new sheet.
+  const place = (h, full) => {
+    if (full) {
+      let y = Math.max(colY[0], colY[1]);
+      if (y + h > PH - M) { newPage(); y = M; }
+      colY = [y + h + GAP, y + h + GAP];
+      return { x: M, y, w: PW - 2 * M };
+    }
+    let c = colY[0] <= colY[1] ? 0 : 1;
+    if (colY[c] + h > PH - M) {
+      const o = 1 - c;
+      if (colY[o] + h <= PH - M) c = o; else { newPage(); c = 0; }
+    }
+    const y = colY[c];
+    colY[c] = y + h + GAP;
+    return { x: M + c * (COLW + GAP), y, w: COLW };
+  };
+  const header = (title, x, y, w) => { rect(x, y, w, 15, NV); txt(title, x + 6, y + 11, 9, FB, WHITE); };
+
+  // Generic table section
+  const RH = 13;
+  const table = (title, cols, rows, widths, full) => {
+    const n = Math.max(rows.length, 1);
+    const h = 15 + 13 + n * RH + 4;
+    const p = place(h, full);
+    header(title, p.x, p.y, p.w);
+    let y = p.y + 15;
+    const tot = widths.reduce((a, b) => a + b, 0);
+    const ws = widths.map(v => v / tot * (p.w - 2));
+    rect(p.x, y, p.w, 13, rgb(0.86, 0.89, 0.94));
+    let x = p.x + 1;
+    cols.forEach((c, i) => { txt(fit(c, 7.5, ws[i] - 6, FB), x + 3, y + 9.5, 7.5, FB, NV); x += ws[i]; });
+    y += 13;
+    if (!rows.length) { txt('No entries', p.x + 5, y + 9.5, 8, F, GREY); }
+    rows.forEach(r => {
+      x = p.x + 1;
+      cols.forEach((c, i) => {
+        const v = r[c];
+        if (v === '✓') check(x + ws[i] / 2, y + RH / 2);
+        else txt(fit(v, 8.5, ws[i] - 6), x + 3, y + 9.5, 8.5, F, INK);
+        x += ws[i];
+      });
+      page.drawLine({ start: { x: p.x, y: Y(y + RH) }, end: { x: p.x + p.w, y: Y(y + RH) }, thickness: 0.5, color: LINE });
+      y += RH;
+    });
+    rect(p.x, p.y, p.w, h - 4, undefined, NV);
+  };
+
+  // System information
+  {
+    const st = d.systemType || {}, ac = d.actuators || {}, nz = d.nozzles || {};
+    const sys = [st.scn && 'SCN', st.s210 && '210', st.s3ir && '3IR', st.qir && 'QIR', st.manual && 'Manual'].filter(Boolean).join(', ') || '—';
+    const act = [ac.manual && 'Manual(' + (ac.manualQty || 1) + ')', ac.auto && 'Auto(' + (ac.autoQty || 1) + ')',
+                 ac.electric && 'Electric(' + (ac.electricQty || 1) + ')'].filter(Boolean).join(', ') || '—';
+    const noz = [nz.lvs && 'LVS(' + (nz.lvsQty || 1) + ')', nz.dry && 'Dry(' + (nz.dryQty || 1) + ')'].filter(Boolean).join(', ') || '—';
+    const a101 = (d.a101Dates || []).filter(Boolean).map(fmtD).join(' / ') || '—';
+    const pads = (d.pad210Dates || []).map((v, i) => 'PAD ' + (i + 1) + ': ' + (fmtD(v) || '—')).join('    ');
+    const h = 15 + 80;
+    const p = place(h, false);
+    header('System Information', p.x, p.y, p.w);
+    const half = p.w / 2;
+    const fld = (lab, val, x, y) => { txt(lab, x, y, 7.5, FB, GREY); txt(fit(val, 10, half - 14), x, y + 12, 10, F, INK); };
+    fld('System Type', sys, p.x + 7, p.y + 27);
+    fld('# Actuators', act, p.x + half + 4, p.y + 27);
+    fld('# Nozzles', noz, p.x + 7, p.y + 52);
+    fld('A101 PAD Dates', a101, p.x + half + 4, p.y + 52);
+    txt('210 PAD Dates', p.x + 7, p.y + 77, 7.5, FB, GREY);
+    txt(fit(pads, 9.5, p.w - 14), p.x + 7, p.y + 89, 9.5, F, INK);
+    rect(p.x, p.y, p.w, h, undefined, NV);
+  }
+  // Rows and tanks left blank on the page are not printed.
+  const used = r => Object.values(r || {}).some(v => String(v == null ? '' : v).trim());
+  ['n2Rows', 'lt30Rows', 'inergenRows', 'co2Rows', 'hoseRows'].forEach(k => { d[k] = (d0[k] || []).filter(used); });
+  const tankRows = list => (list || []).filter(t => t && (t.size || t.date || t.notes))
+    .map((t, i) => ({ '#': 'Tank ' + (i + 1), Size: t.size, Date: fmtD(t.date), Notes: t.notes }));
+  table('Dry Chemical Tanks', ['#', 'Size', 'Date', 'Notes'], tankRows(d.dryTanks), [1, 1.3, 1, 2.4]);
+  table('LVS Tanks', ['#', 'Size', 'Date', 'Notes'], tankRows(d.lvsTanks), [1, 1.3, 1, 2.4]);
+  const hy = rows => (rows || []).map(r => Object.assign({}, r, { 'Hydro When': fmtD(r['Hydro When']), 'Stamp Date': String(r['Stamp Date'] || '').replace('★', '*') }));
+  if ((d.n2Rows || []).length)
+    table('N2 Cartridges', ['Ansul Seal', 'Stamp Date', 'TC Stamp', 'Gauge PSI', 'Hydro When', 'Size'], hy(d.n2Rows), [1, 1.2, 1, 1, 1.1, 1]);
+  if ((d.lt30Rows || []).length)
+    table('LT30', ['Ansul Seal', 'Stamp Date', 'TC Stamp', 'Stamp Weight', 'Actual Weight', 'Hydro When'], hy(d.lt30Rows), [1, 1.2, 1, 1.1, 1.1, 1.1]);
+  if ((d.inergenRows || []).length)
+    table('Inergen', ['Ansul Seal', 'Stamp Date', 'TC Stamp', 'Gauge PSI', 'Hydro When', 'Size'], hy(d.inergenRows), [1, 1.2, 1, 1, 1.1, 1]);
+  if ((d.co2Rows || []).length)
+    table('CO2 Tanks', ['Ansul Seal', 'Stamp Date', 'TC Stamp', 'Stamp Weight', 'Tare Weight', 'Hydro When', 'Actual Weight'], hy(d.co2Rows), [1, 1.1, 0.9, 1, 1, 1, 1]);
+  if ((d.hoseRows || []).length)
+    table('CO2 Hose', ['Current Hose Date', 'Hose Expiry Date'], (d.hoseRows || []).map(r => ({
+      'Current Hose Date': r['Current Hose Date'], 'Hose Expiry Date': fmtD(r['Hose Expiry Date']) })), [1, 1]);
+
+  // Comments
+  {
+    const lines = [];
+    String(d.comments || '').split('\n').forEach(par => {
+      let line = '';
+      T(par).split(/\s+/).forEach(w => {
+        const t2 = line ? line + ' ' + w : w;
+        if (tw(t2, 9) > COLW - 14 && line) { lines.push(line); line = w; } else line = t2;
+      });
+      lines.push(line);
+    });
+    while (lines.length && !lines[lines.length - 1]) lines.pop();
+    const h = 15 + Math.max(36, lines.length * 11.5 + 10);
+    const p = place(h, false);
+    header('Repairs / Comments', p.x, p.y, p.w);
+    lines.forEach((l, i) => txt(l, p.x + 7, p.y + 27 + i * 11.5, 9, F, /^[!⚠]/.test(l) ? RED : INK));
+    rect(p.x, p.y, p.w, h, undefined, NV);
+  }
+
+  // Inspected by + signature, across the page
+  {
+    const ins = (d.inspectors || []).filter(x => x && (x.name || x.date));
+    const n = Math.max(ins.length, 1);
+    const h = 15 + 13 + n * RH + 34;
+    const p = place(h, true);
+    header('Inspected By', p.x, p.y, p.w);
+    const w1 = p.w / 2;
+    let y = p.y + 15;
+    rect(p.x, y, w1, 13, rgb(0.86, 0.89, 0.94));
+    txt('Technician', p.x + 5, y + 9.5, 7.5, FB, NV); txt('Date', p.x + w1 * 0.62, y + 9.5, 7.5, FB, NV);
+    y += 13;
+    if (!ins.length) txt('—', p.x + 5, y + 9.5, 9, F, GREY);
+    ins.forEach(i2 => {
+      txt(fit(String(i2.name || '').split(/\s{2,}/)[0], 9.5, w1 * 0.6), p.x + 5, y + 9.5, 9.5, F, INK);
+      txt(i2.date || '', p.x + w1 * 0.62, y + 9.5, 9.5, F, INK);
+      y += RH;
+    });
+    y += 22;
+    page.drawLine({ start: { x: p.x + 8, y: Y(y) }, end: { x: p.x + 230, y: Y(y) }, thickness: 0.8, color: BLACK });
+    page.drawLine({ start: { x: p.x + 280, y: Y(y) }, end: { x: p.x + 420, y: Y(y) }, thickness: 0.8, color: BLACK });
+    txt('Signature', p.x + 8, y + 9, 7.5, F, GREY); txt('Date', p.x + 280, y + 9, 7.5, F, GREY);
+    rect(p.x, p.y, p.w, h, undefined, NV);
+  }
+}
+
+async function printInhausReportPdf() {
+  if (typeof PDFLib === 'undefined') return printInhausReportHtml();
+  let win = null;
+  try {
+    win = window.open('', '_blank', 'width=1100,height=800,scrollbars=yes');
+    if (win) {
+      win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Inhaus</title></head>' +
+        '<body style="font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;' +
+        'height:100vh;margin:0;color:#1a3560"><div style="text-align:center">Preparing Inhaus…<br>' +
+        '<button onclick="window.close();setTimeout(function(){history.back()},150)" style="margin-top:22px;background:#1a3560;' +
+        'color:#fff;border:none;border-radius:8px;padding:12px 26px;font-size:16px;font-weight:700">&#8592; Back</button></div></body></html>');
+      win.document.close();
+    }
+  } catch (e) { win = null; }
+  try {
+    const d = collectInhausData();
+    const doc = await PDFLib.PDFDocument.create();
+    await _drawInhausPage(doc, d);
+    const bytes = await doc.save();
+    if (!win) { snack('⚠ Pop-ups blocked — allow pop-ups for this site'); return; }
+    _showPdfInWindow(win, bytes, 'Inhaus — ' + (d.frNum || d.unit || ''), doc.getPageCount());
+  } catch (e) {
+    console.error('printInhausReportPdf:', e);
+    if (win) try { win.close(); } catch (x) {}
+    snack('⚠ Print failed: ' + e.message);
+  }
+}
+
+function printInhausReport() { return printInhausReportPdf(); }
+function printInhausReportHtml() {
   const d   = collectInhausData();
   const S   = v => typeof escapeHtml === 'function' ? escapeHtml(String(v||'')) : String(v||'');
   const chk = v => v ? '&#10003;' : '&#9744;';
@@ -12443,10 +12722,12 @@ function ihAddRow(tbodyId, type) {
   }
 
   if (type === 'hose') setTimeout(() => ihWireHoseRow(id), 0);
-  tr.innerHTML = cells + `<td style="${TD};white-space:nowrap">
-    <button class="btn-icon" title="Copy this row" aria-label="Copy this row"
-      onclick="ihCopyRow('${tbodyId}','${type}',${id})">⧉</button>
-    <button class="btn-icon" onclick="ihRemoveRow('${tbodyId}','${type}',${id})">✕</button></td>`;
+  // Copy at the start of the row, Remove at the end: side by side they were
+  // easy to mix up with a finger.
+  tr.innerHTML = `<td style="${TD};text-align:center"><button class="btn-icon ih-copy" title="Copy this row" aria-label="Copy this row"
+      onclick="ihCopyRow('${tbodyId}','${type}',${id})">⧉</button></td>` + cells + `<td style="${TD};white-space:nowrap">
+    <button class="btn-icon" title="Remove this row" onclick="ihRemoveRow('${tbodyId}','${type}',${id})">✕</button></td>`;
+  if (type !== 'hose') ihWireAutoTicks(tr, type, id);
   tbody.appendChild(tr);
   setTimeout(attachNumpadToInhausInputs, 100);
 
@@ -12457,6 +12738,26 @@ function ihAddRow(tbodyId, type) {
     const hel = document.getElementById(`ihr-${type}-${id}-hydro-${part}`);
     if (hel) hel.addEventListener('change', () => setTimeout(ihCheckAllExpiry, 100));
   });
+}
+
+// Ansul Seal and TC Stamp tick themselves as soon as anything else in the
+// row is filled in. Once done for a row (or once either box is changed by
+// hand) it leaves the boxes alone, so a box cleared on purpose stays clear.
+function ihWireAutoTicks(tr, type, id) {
+  const seal = () => document.getElementById(`ihr-${type}-${id}-seal`);
+  const tc   = () => document.getElementById(`ihr-${type}-${id}-tcstamp`);
+  const handler = e => {
+    if (tr.dataset.autoTicked) return;
+    const t = e && e.target;
+    if (t && (t === seal() || t === tc())) { tr.dataset.autoTicked = '1'; return; }
+    const filled = [...tr.querySelectorAll('input,select')].some(el =>
+      el !== seal() && el !== tc() && el.type !== 'checkbox' && el.type !== 'button' && String(el.value || '').trim());
+    if (!filled) return;
+    tr.dataset.autoTicked = '1';
+    [seal(), tc()].forEach(cb => { if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); } });
+  };
+  tr.addEventListener('input', handler);
+  tr.addEventListener('change', handler);
 }
 
 function ihRemoveRow(tbodyId, type, id) {
@@ -12472,12 +12773,9 @@ function ihAddDryTank() {
   div.id = `ih-dry-${id}`;
   div.style.cssText = 'border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:10px;background:#f8fafc';
   div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <strong style="font-size:13px">Dry Chemical Tank #${id}</strong>
-    <span style="white-space:nowrap">
-      <button class="btn-icon" title="Copy this tank" aria-label="Copy this tank"
-        onclick="ihCopyDryTank(${id})">⧉</button>
-      <button class="btn-icon" onclick="document.getElementById('ih-dry-${id}').remove()">✕</button>
-    </span></div>
+    <span style="display:flex;align-items:center;gap:8px"><button class="btn-icon ih-copy" title="Copy this tank" aria-label="Copy this tank"
+        onclick="ihCopyDryTank(${id})">⧉</button><strong style="font-size:13px">Dry Chemical Tank #${id}</strong></span>
+    <button class="btn-icon" title="Remove this tank" onclick="document.getElementById('ih-dry-${id}').remove()">✕</button></div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
       <div class="form-group"><label>Tank Size</label>
         <select id="ih-dry-${id}-size" style="width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:5px;font-size:13px">
@@ -12500,12 +12798,9 @@ function ihAddLVSTank() {
   div.id = `ih-lvs-${id}`;
   div.style.cssText = 'border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:10px;background:#f8fafc';
   div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <strong style="font-size:13px">LVS Tank #${id}</strong>
-    <span style="white-space:nowrap">
-      <button class="btn-icon" title="Copy this tank" aria-label="Copy this tank"
-        onclick="ihCopyLVSTank(${id})">⧉</button>
-      <button class="btn-icon" onclick="document.getElementById('ih-lvs-${id}').remove()">✕</button>
-    </span></div>
+    <span style="display:flex;align-items:center;gap:8px"><button class="btn-icon ih-copy" title="Copy this tank" aria-label="Copy this tank"
+        onclick="ihCopyLVSTank(${id})">⧉</button><strong style="font-size:13px">LVS Tank #${id}</strong></span>
+    <button class="btn-icon" title="Remove this tank" onclick="document.getElementById('ih-lvs-${id}').remove()">✕</button></div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
       <div class="form-group"><label>Tank Size</label>
         <select id="ih-lvs-${id}-size" style="width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:5px;font-size:13px">
@@ -13188,6 +13483,8 @@ function ihSetStatus(textMsg, color) {
   if (!st) return;
   st.textContent = textMsg;
   st.style.color = color || '#888';
+  window._ihUnsaved = /^Not saved yet \u2014 press|NOT saved/.test(textMsg);
+  try { ihSaveBarRefresh(); } catch (e) {}
 }
 
 function ihLoadForReport(r) {
@@ -13813,6 +14110,7 @@ function initSuperFilterTechs() {
 }
 
 function superRender() {
+  try { supRenderInhausDue(); } catch (e) { console.warn('Inhaus due:', e); }
   const from  = document.getElementById('sup-date-from')?.value  || '';
   const to    = document.getElementById('sup-date-to')?.value    || '';
   const tech  = document.getElementById('sup-tech-filter')?.value || '';
@@ -14372,6 +14670,11 @@ function loginAs(role) {
 // Full history, newest first. The one-time popup shows only the entry for the
 // version being opened; the "What's new" item in the menu shows all of them.
 var WHATS_NEW = [
+  { v: '4.58', items: [
+    'Inhaus prints as a PDF (same size everywhere) and comes in the shift package after its report; big Print buttons at the top and bottom.',
+    'Inhaus: Ansul Seal and TC Stamp tick themselves when a row is filled; Copy moved to the start of the row; a bar shows when the page is not saved.',
+    'Saved Reports: \uD83D\uDD25 Inhaus and \u2744\ufe0f A/C tags open those pages; a blue \u201c\uD83D\uDD25 Inhaus?\u201d marks a fire-suppression or semi-annual report without one (also warned in Time Card).',
+    'Supervisor: \uD83D\uDD25 Inhaus \u2014 coming due (hydros, hoses, tanks, PADs).' ] },
   { v: '4.56', items: [
     'Start time for each technician: asked once per shift at sign-in, chosen in Time Card for anyone who did not sign in.',
     'Each technician gets their own times on the Time Card and on the field reports; a time changed by hand on a report is kept.' ] },
@@ -17054,7 +17357,138 @@ function hvInit() {
 }
 setTimeout(() => { try { hvInit(); hvNavRefresh(); } catch (e) { console.warn('hvInit:', e); } }, 1500);
 
+
+// ── Inhaus: keeping it saved ─────────────────────────────────────────────
+// The page writes itself into the field report, but only once that report
+// has been saved. Until then a bar at the top says so with a Save button,
+// and leaving the page asks once.
+window._ihUnsaved = false;
+function ihSaveBarRefresh() {
+  const bar = document.getElementById('ih-savebar');
+  if (!bar) return;
+  if (window._ihUnsaved) {
+    bar.className = 'ih-savebar warn';
+    bar.innerHTML = '⚠ This Inhaus page is <b>not saved</b> yet — it is kept with the field report.' +
+      '<button type="button" onclick="ihSaveNow()">💾 Save report now</button>';
+  } else {
+    const st = document.getElementById('ih-status');
+    const t = st ? st.textContent : '';
+    bar.className = 'ih-savebar ok';
+    bar.innerHTML = /^Saved/.test(t) ? '✔ ' + escapeHtml(t) : '';
+    if (!/^Saved/.test(t)) bar.className = 'ih-savebar';
+  }
+}
+function ihSaveNow() {
+  try {
+    clearTimeout(_ihSaveTimer);
+    window._inhausForm = ihSnapshot();
+    window._inhausData = collectInhausData();
+  } catch (e) {}
+  try { saveCurrentReport(); } catch (e) { console.warn('ihSaveNow:', e); }
+  setTimeout(() => { try { ihAutoSave(); } catch (e) {} }, 300);
+}
+
+// ── Saved Reports tags open the page they name ───────────────────────────
+function srOpenPart(i, part) {
+  try { loadReportIntoForm(i); } catch (e) { console.warn(e); return; }
+  setTimeout(() => { try { switchView(part); } catch (e) {} }, 250);
+}
+
+// ── Fire-suppression reports without an Inhaus page ─────────────────────
+// Shown above the Time Card's print button, so it is seen before the shift
+// package goes to the printer. Nothing is blocked.
+var IH_FS_PART = /\bACT\d|ansul|cartridge|nitrogen|\bN2\b|\bLT-?(A-)?\d|\bPAD\b|actuator|\bLVS\b|A-?101|\b210\b/i;
+function ihReportNeedsInhaus(r) {
+  if (!r || ihHasPrintData(r.inhaus)) return false;
+  const type = String(r.type || r.jobType || '');
+  if (type && type !== 'F/S') return false;
+  const parts = (r.parts || []).some(p => IH_FS_PART.test((p.partNo || '') + ' ' + (p.desc || '')));
+  const text = IH_FS_PART.test([r.c1, r.c3].join(' ')) ||
+    /proof test|semi.?annual|inspection/i.test(r.c1 || '') || /semi.?annual/i.test(r.c3 || '');
+  return parts || text;
+}
+function tcInhausWarnRefresh() {
+  const el = document.getElementById('tc-ih-warn');
+  if (!el) return;
+  let miss = [];
+  try {
+    const all = loadSavedReports() || [];
+    miss = (timeCardRows || []).map(row => all.findIndex(r => (r.reportNum || '').trim() === (row.fr || '').trim()))
+      .filter(i => i >= 0 && ihReportNeedsInhaus(all[i])).map(i => ({ i, num: all[i].reportNum }));
+  } catch (e) {}
+  if (!miss.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = '';
+  el.innerHTML = '🔥 No Inhaus page yet: ' + miss.map(m =>
+    '<a href="#" onclick="event.preventDefault();srOpenPart(' + m.i + ',\'inhaus\')">' + escapeHtml(m.num) + '</a>').join(', ') +
+    ' <span style="font-weight:400;color:#7a5a00">— tap to fill it in, or print without it.</span>';
+}
+
+// ── Supervisor: Inhaus items coming due ───────────────────────────────────
+// From each unit's latest Inhaus page: cylinder hydros, hose replacement,
+// tank hydro (12 years) and PAD dates (5 years). Overdue first.
+function ihParseYM(v) {
+  v = String(v || '').replace(/[★*\s]/g, '');
+  let m = /^(\d{4})-(\d{1,2})/.exec(v); if (m) return { y: +m[1], m: +m[2] };
+  m = /^(\d{1,2})\/(\d{4})$/.exec(v);  if (m) return { y: +m[2], m: +m[1] };
+  m = /^(\d{4})$/.exec(v);              if (m) return { y: +m[1], m: 12 };
+  return null;
+}
+function supInhausDue() {
+  const all = (typeof loadSavedReports === 'function' ? loadSavedReports() : []) || [];
+  const latest = {};
+  all.forEach(r => {
+    if (!r || !r.unit || !ihHasPrintData(r.inhaus)) return;
+    const k = String(r.unit).trim();
+    if (!latest[k] || String(r.date || '') > String(latest[k].date || '')) latest[k] = r;
+  });
+  const now = new Date(), nowN = now.getFullYear() * 12 + now.getMonth() + 1;
+  const months = parseInt(document.getElementById('sup-ih-months')?.value || '6', 10);
+  const out = [];
+  const add = (r, item, ym, plus) => {
+    const p = ihParseYM(ym); if (!p) return;
+    const n = p.y * 12 + p.m + (plus || 0);
+    const left = n - nowN;
+    if (left > months) return;
+    const dy = Math.floor((n - 1) / 12), dm = ((n - 1) % 12) + 1;
+    out.push({ r, unit: r.unit, item, due: String(dm).padStart(2, '0') + '/' + dy, left });
+  };
+  Object.values(latest).forEach(r => {
+    const d = r.inhaus;
+    [['n2Rows', 'N2 cartridge'], ['lt30Rows', 'LT30'], ['inergenRows', 'Inergen'], ['co2Rows', 'CO2 tank']].forEach(([k, lab]) =>
+      (d[k] || []).forEach((row, i) => add(r, lab + ' ' + (i + 1) + ' hydro', row['Hydro When'])));
+    (d.hoseRows || []).forEach((row, i) => add(r, 'CO2 hose ' + (i + 1), row['Hose Expiry Date']));
+    (d.dryTanks || []).forEach((t, i) => add(r, 'Dry tank ' + (i + 1) + (t.size ? ' (' + t.size + ')' : '') + ' hydro', t.date, 144));
+    (d.lvsTanks || []).forEach((t, i) => add(r, 'LVS tank ' + (i + 1) + (t.size ? ' (' + t.size + ')' : '') + ' hydro', t.date, 144));
+    (d.pad210Dates || []).forEach((v, i) => add(r, '210 PAD ' + (i + 1), v, IH_PAD_LIFE_MONTHS));
+    (d.a101Dates || []).forEach((v, i) => add(r, 'A101 PAD' + (d.a101Dates.length > 1 ? ' ' + (i + 1) : ''), v, IH_PAD_LIFE_MONTHS));
+  });
+  return out.sort((a, b) => a.left - b.left || String(a.unit).localeCompare(String(b.unit)));
+}
+function supRenderInhausDue() {
+  const body = document.getElementById('sup-ih-body');
+  if (!body) return;
+  const q = (document.getElementById('sup-ih-search')?.value || '').trim().toLowerCase();
+  let list = supInhausDue();
+  if (q) list = list.filter(x => String(x.unit).toLowerCase().includes(q) || x.item.toLowerCase().includes(q));
+  window._supIhList = list;
+  const cnt = document.getElementById('sup-ih-count');
+  if (cnt) cnt.textContent = list.length ? '(' + list.length + ')' : '';
+  if (!list.length) { body.innerHTML = '<tr><td colspan="5" style="padding:14px;color:#888;text-align:center">Nothing due in this period</td></tr>'; return; }
+  body.innerHTML = list.map((x, i) => {
+    const over = x.left < 0;
+    const st = over ? '<span style="color:#fff;background:#c0392b;border-radius:3px;padding:1px 6px;font-weight:700">OVERDUE</span>'
+      : '<span style="color:#7a4b00;background:#fff3cd;border-radius:3px;padding:1px 6px;font-weight:700">in ' + x.left + ' mo</span>';
+    return '<tr style="border-bottom:1px solid #eef1f5"><td style="padding:7px 8px;font-weight:700">' + escapeHtml(x.unit) + '</td>' +
+      '<td style="padding:7px 8px">' + escapeHtml(x.item) + '</td><td style="padding:7px 8px">' + x.due + '</td><td style="padding:7px 8px">' + st + '</td>' +
+      '<td style="padding:7px 8px;white-space:nowrap">' + escapeHtml(x.r.date || '') +
+      ' <button class="btn-add" style="padding:4px 10px;font-size:12px" onclick="previewReportRecord(window._supIhList[' + i + '].r)">👁 View</button></td></tr>';
+  }).join('');
+}
+
 function switchView(view) {
+  if (window._currentView === 'inhaus' && view !== 'inhaus' && window._ihUnsaved) {
+    if (confirm('The Inhaus page is not saved yet. Save the field report now?')) { try { ihSaveNow(); } catch (e) {} }
+  }
   window._currentView = view;
   // A portaled dropdown belongs to the view that opened it.
   if (typeof closeDropdown === 'function') closeDropdown();
@@ -17991,7 +18425,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.56';
+  const APP_VER = '4.58';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
