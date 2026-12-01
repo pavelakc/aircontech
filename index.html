@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.58</title>
+<title>AirconTech Field Reports v4.59</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -95,6 +95,8 @@
     transition: all .15s; margin-bottom: 2px;
   }
   .sidebar-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .nav-sub { display:block; font-size:10px; font-weight:600; opacity:.75; letter-spacing:.2px; margin-top:1px; white-space:nowrap; }
+  .sidebar-item.ih-not-needed { opacity:.45; filter:grayscale(1); }
   .sidebar-item.active { background: var(--accent); color: var(--navy); font-weight: 700; }
   .sidebar-item .icon { font-size: 16px; width: 20px; text-align: center; }
   .sidebar-divider { border: none; border-top: 1px solid rgba(255,255,255,.08); margin: 12px 20px; }
@@ -1168,7 +1170,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.58</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.59</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -1206,7 +1208,7 @@
       <div class="sidebar-item" id="nav-saved" onclick="switchView('saved')"><span class="icon">💾</span>Saved Reports</div>
       <div class="sidebar-item" id="nav-tc" onclick="switchView('tc')"><span class="icon">⏱</span>Time Card</div>
       <div class="sidebar-item" id="nav-db" onclick="switchView('db')"><span class="icon">🗄</span>Database</div>
-      <div class="sidebar-item" id="nav-inhaus" onclick="switchView('inhaus')"><span class="icon">🔥</span>Inhaus Report</div>
+      <div class="sidebar-item" id="nav-inhaus" onclick="ihNavClick()"><span class="icon">🔥</span><span>Inhaus Report<small id="nav-inhaus-num" class="nav-sub"></small></span></div>
       <div class="sidebar-item" id="nav-hvac" style="display:none" onclick="switchView('hvac')"><span class="icon">❄️</span>HVAC Checklist</div>
       <!-- FLRA hidden on request. Nothing was deleted: the whole section, its
            data and its print layout are intact. Remove style="display:none"
@@ -5850,6 +5852,7 @@ function populateFormFromReport(r) {
   jobOverrides = Array.isArray(r.overrides) ? r.overrides.slice() : [];
   if (typeof ihLoadForReport === 'function') { try { ihLoadForReport(r); } catch (e) {} }
   try { hvLoadForReport(r); } catch (e) {}
+  setTimeout(() => { try { ihNavRefresh(); } catch (e) {} }, 300);
   if (typeof buildClassificationSelects === 'function') buildClassificationSelects();
   setVal('f-sysfamily', r.sysFamily); setVal('f-controller', r.controller);
   setVal('f-approved', r.approved);
@@ -7535,6 +7538,7 @@ function setType(t) {
   if (t === 'F/S' && bf) bf.classList.add('selected-completed');
   updateReportNumber();
   try { hvNavRefresh(); } catch (e) {}
+  try { ihNavRefresh(); } catch (e) {}
 }
 
 function toggleComplication(name, el) {
@@ -14673,7 +14677,8 @@ var WHATS_NEW = [
   { v: '4.58', items: [
     'Inhaus prints as a PDF (same size everywhere) and comes in the shift package after its report; big Print buttons at the top and bottom.',
     'Inhaus: Ansul Seal and TC Stamp tick themselves when a row is filled; Copy moved to the start of the row; a bar shows when the page is not saved.',
-    'Saved Reports: \uD83D\uDD25 Inhaus and \u2744\ufe0f A/C tags open those pages; a blue \u201c\uD83D\uDD25 Inhaus?\u201d marks a fire-suppression or semi-annual report without one (also warned in Time Card).',
+    'Saved Reports: \uD83D\uDD25 Inhaus and \u2744\ufe0f A/C tags open those pages; a blue \u201c\uD83D\uDD25 Inhaus?\u201d marks a semi-annual or recharge report without one (also warned in Time Card).',
+    'Side menu: Inhaus shows the number of the open report and is grey when the report does not call for one.',
     'Supervisor: \uD83D\uDD25 Inhaus \u2014 coming due (hydros, hoses, tanks, PADs).' ] },
   { v: '4.56', items: [
     'Start time for each technician: asked once per shift at sign-in, chosen in Time Card for anyone who did not sign in.',
@@ -15441,6 +15446,7 @@ function resetReportNumber() {
 }
 
 function updateReportNumber() {
+  setTimeout(() => { try { ihNavRefresh(); } catch (e) {} }, 0);
   const prefix = getReportPrefix();
   const unitSel = dropdownRegistry['unit'] && dropdownRegistry['unit'].selected;
   const unit = unitSel ? unitSel.unit : 'XX';
@@ -17388,10 +17394,43 @@ function ihSaveNow() {
   setTimeout(() => { try { ihAutoSave(); } catch (e) {} }, 300);
 }
 
+// ── Sidebar Inhaus item: which report it belongs to, and whether needed ──
+// It shows the open report's number underneath, and turns grey when C1 has
+// no semi-annual / recharge and the page is empty. A grey tap asks first.
+function ihNeedsNow() {
+  const c1 = document.getElementById('f-c1')?.value || '';
+  const t = (typeof jobType !== 'undefined') ? jobType : '';
+  return (!t || t === 'F/S') && /semi[\s-]?annual|recharg/i.test(c1);
+}
+function ihNavRefresh() {
+  const nav = document.getElementById('nav-inhaus');
+  if (!nav) return;
+  const num = (document.getElementById('f-reportnum')?.value || '').trim();
+  const sub = document.getElementById('nav-inhaus-num');
+  if (sub) sub.textContent = num;
+  let has = false;
+  try { has = ihHasPrintData(window._inhausData); } catch (e) {}
+  const grey = !has && !ihNeedsNow();
+  nav.classList.toggle('ih-not-needed', grey);
+  nav.title = grey ? 'This report does not call for an Inhaus page (no semi-annual / recharge in C1)' :
+    (num ? 'Inhaus for ' + num : 'Inhaus Report');
+}
+function ihNavClick() {
+  ihNavRefresh();
+  const nav = document.getElementById('nav-inhaus');
+  if (nav && nav.classList.contains('ih-not-needed') && window._currentView !== 'inhaus') {
+    const num = (document.getElementById('f-reportnum')?.value || '').trim();
+    if (!confirm('This report' + (num ? ' (' + num + ')' : '') + ' does not call for an Inhaus page \u2014 C1 has no semi-annual or recharge.\n\nOpen the Inhaus page anyway?')) return;
+  }
+  switchView('inhaus');
+}
+document.addEventListener('input', e => { const id = e.target && e.target.id; if (id === 'f-c1' || id === 'f-reportnum') ihNavRefresh(); }, true);
+setInterval(() => { try { ihNavRefresh(); } catch (e) {} }, 4000);
+
 // ── Saved Reports tags open the page they name ───────────────────────────
 function srOpenPart(i, part) {
   try { loadReportIntoForm(i); } catch (e) { console.warn(e); return; }
-  setTimeout(() => { try { switchView(part); } catch (e) {} }, 250);
+  setTimeout(() => { try { switchView(part); ihNavRefresh(); } catch (e) {} }, 250);
 }
 
 // ── Fire-suppression reports without an Inhaus page ─────────────────────
@@ -17399,13 +17438,12 @@ function srOpenPart(i, part) {
 // package goes to the printer. Nothing is blocked.
 var IH_FS_PART = /\bACT\d|ansul|cartridge|nitrogen|\bN2\b|\bLT-?(A-)?\d|\bPAD\b|actuator|\bLVS\b|A-?101|\b210\b/i;
 function ihReportNeedsInhaus(r) {
+  // Only jobs that call for the Inhaus page by name in C1: a semi-annual
+  // (inspection) or a recharge. Parts alone flagged almost every report.
   if (!r || ihHasPrintData(r.inhaus)) return false;
   const type = String(r.type || r.jobType || '');
   if (type && type !== 'F/S') return false;
-  const parts = (r.parts || []).some(p => IH_FS_PART.test((p.partNo || '') + ' ' + (p.desc || '')));
-  const text = IH_FS_PART.test([r.c1, r.c3].join(' ')) ||
-    /proof test|semi.?annual|inspection/i.test(r.c1 || '') || /semi.?annual/i.test(r.c3 || '');
-  return parts || text;
+  return /semi[\s-]?annual|recharg/i.test(String(r.c1 || ''));
 }
 function tcInhausWarnRefresh() {
   const el = document.getElementById('tc-ih-warn');
@@ -18425,7 +18463,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.58';
+  const APP_VER = '4.59';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
