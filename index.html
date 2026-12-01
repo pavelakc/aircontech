@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.59</title>
+<title>AirconTech Field Reports v4.60</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -1170,7 +1170,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.59</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.60</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -10848,7 +10848,7 @@ async function _iosPdfPage(win, bytes, label) {
   return _iosPdfPageFrames(win, bytes, label);
 }
 
-function _showPdfInWindow(win, bytes, label, pages) {
+function _showPdfInWindow(win, bytes, label, pages, opts) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
   if (_isIOSDevice()) { _iosPdfPage(win, bytes, label); return; }
   // Computer: the PDF is shown as is. For printing, its pages are also drawn
@@ -10877,7 +10877,7 @@ function _showPdfInWindow(win, bytes, label, pages) {
     '<a href="' + url + '" target="_blank" style="margin-left:auto;color:#fff;font-size:12px">Open full PDF</a>' +
     '<a href="' + url + '" download="' + fname + '" style="color:#fff;font-size:12px">Download</a></div>' +
     '<iframe id="pv" src="' + url + '"></iframe><div id="imgs"></div>' +
-    '<script>var U=' + JSON.stringify(url) + ',B=' + JSON.stringify(PDFJS_BASE) + ',ST="prep",AUTO=true;' +
+    '<script>var U=' + JSON.stringify(url) + ',B=' + JSON.stringify(PDFJS_BASE) + ',ST="prep",AUTO=' + (opts && opts.preview ? 'false' : 'true') + ';' +
     'var P=document.getElementById("prt");' +
     'function framePrint(){try{document.getElementById("pv").contentWindow.print()}catch(e){window.print()}}' +
     'function doPrint(){AUTO=false;if(ST=="ready")window.print();else if(ST=="fail")framePrint();' +
@@ -17429,8 +17429,34 @@ setInterval(() => { try { ihNavRefresh(); } catch (e) {} }, 4000);
 
 // ── Saved Reports tags open the page they name ───────────────────────────
 function srOpenPart(i, part) {
+  const r = (loadSavedReports() || [])[i];
+  if (!r) return;
+  // Someone else's report cannot be opened for editing, and the page that
+  // came up was simply the empty one on screen. Show that page instead.
+  if (!canEditReport(r)) { srPreviewPart(r, part); return; }
   try { loadReportIntoForm(i); } catch (e) { console.warn(e); return; }
-  setTimeout(() => { try { switchView(part); ihNavRefresh(); } catch (e) {} }, 250);
+  // Switch only once the report is in the form, so the page shows its data.
+  let tries = 0;
+  const go = () => {
+    if (window._editingReportId === r.id || ++tries > 20) {
+      setTimeout(() => { try { switchView(part); ihNavRefresh(); } catch (e) {} }, 120);
+    } else setTimeout(go, 100);
+  };
+  setTimeout(go, 150);
+}
+async function srPreviewPart(r, part) {
+  if (typeof PDFLib === 'undefined') { snack('\u26a0 PDF library not loaded \u2014 check your connection'); return; }
+  let win = null;
+  try { win = window.open('', '_blank', 'width=1100,height=800,scrollbars=yes'); } catch (e) {}
+  if (!win) { snack('\u26a0 Pop-ups blocked \u2014 allow pop-ups for this site'); return; }
+  try {
+    const doc = await PDFLib.PDFDocument.create();
+    if (part === 'hvac') await _drawHvacPage(doc, r);
+    else await _drawInhausPage(doc, Object.assign({}, r.inhaus, { frNum: r.reportNum || (r.inhaus || {}).frNum, unit: r.unit || (r.inhaus || {}).unit }));
+    const bytes = await doc.save();
+    _showPdfInWindow(win, bytes, (part === 'hvac' ? 'A/C Checklist \u2014 ' : 'Inhaus \u2014 ') + (r.reportNum || ''), doc.getPageCount(), { preview: true });
+    snack('\uD83D\uDD12 ' + (r.reportNum || '') + ' belongs to ' + (reportOwner(r) || 'another technician') + ' \u2014 view only');
+  } catch (e) { try { win.close(); } catch (x) {} snack('\u26a0 ' + e.message); }
 }
 
 // ── Fire-suppression reports without an Inhaus page ─────────────────────
@@ -18463,7 +18489,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.59';
+  const APP_VER = '4.60';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
