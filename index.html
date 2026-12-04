@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.62</title>
+<title>AirconTech Field Reports v4.63</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -1170,7 +1170,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.62</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.63</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -3480,7 +3480,10 @@ function pdfBuildFieldReport(pdfDoc, PDFLib, d) {
     }
     const shown = Math.min(lines.length, maxLines);
     const o = Object.assign({}, opts || {}, { size });
-    for (let i = 0; i < shown; i++) draw(lines[i], topX, topY0 + i * PDF_ROW_H, o);
+    // bottom: fewer lines than the block holds sit on its last rows, where a
+    // single line has always printed.
+    const skip = (opts && opts.bottom) ? maxLines - shown : 0;
+    for (let i = 0; i < shown; i++) draw(lines[i], topX, topY0 + (i + skip) * PDF_ROW_H, o);
     return lines.length - shown;
   };
 
@@ -3512,8 +3515,11 @@ function pdfBuildFieldReport(pdfDoc, PDFLib, d) {
   // from the text start to the page's right margin (~587pt).
   const WORK_COL_W = 587 - 355 - 3;
   const _over = {};
-  _over.C1 = drawWrapped(d.c1, 355, PDF_ROW0 + 1 * PDF_ROW_H + PDF_ROW_OFF, 2, WORK_COL_W, { size: 7.5 });
-  _over.C2 = drawWrapped(d.c2, 355, PDF_ROW0 + 4 * PDF_ROW_H + PDF_ROW_OFF, 2, WORK_COL_W, { size: 7.5 });
+  // C1 and C2 each have two free rows under their label. One line prints on
+  // the lower row as before; a second line used to go one row lower still,
+  // onto the next label ("C3 - Correction"). Two lines now fill both rows.
+  _over.C1 = drawWrapped(d.c1, 355, PDF_ROW0 + 0 * PDF_ROW_H + PDF_ROW_OFF, 2, WORK_COL_W, { size: 7.5, bottom: true });
+  _over.C2 = drawWrapped(d.c2, 355, PDF_ROW0 + 3 * PDF_ROW_H + PDF_ROW_OFF, 2, WORK_COL_W, { size: 7.5, bottom: true });
   // The block used to start one row below its own label, which left an empty
   // row under "C3 - Correction" and pushed the 14th line onto the printed
   // "C4 - Complications" label - rasterising the page showed the two sitting
@@ -18552,7 +18558,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.62';
+  const APP_VER = '4.63';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
