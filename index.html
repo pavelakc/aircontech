@@ -1068,6 +1068,43 @@
   .sr-tag { cursor:pointer; }
   .sr-tag.ih-done { background:#fff1e6; color:#b34700; border-color:#f0a070; }
   @keyframes ihTagBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.15;transform:scale(1.1)}}
+
+  /* progress strip, unit history, past wording */
+  #fr-progress{position:relative;z-index:60;background:#fff;border:1px solid #d6dde8;border-radius:10px;padding:9px 14px;margin:-8px 0 14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  #fr-progress.float{position:fixed;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  #fr-progress.all{border-color:#9fd3b0;background:#f2fbf5}
+  .frp-top{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:13px;color:#1a3560}
+  .frp-bar{flex:1;height:8px;background:#e8edf3;border-radius:4px;overflow:hidden}
+  .frp-bar>div{height:100%;background:#27ae60;transition:width .3s}
+  .frp-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .frp-chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:14px;cursor:pointer;border:1px solid;user-select:none}
+  .frp-chip.ok{background:#e3f5e9;color:#1e7a3c;border-color:#b7e0c4}
+  .frp-chip.no{background:#fde7e7;color:#b3261e;border-color:#f2b8b5}
+  .frp-flash{outline:3px solid #f0a800!important;outline-offset:2px}
+  #unit-hist{grid-column:1/-1;margin:8px 0 4px;border:1.5px solid #8fb3e3;background:#f3f8ff;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#334}
+  .uh-head{cursor:pointer;color:#1a3560;font-size:13.5px;display:flex;align-items:center;gap:6px}
+  .uh-sub{color:#6b7a8c;font-size:12px}
+  .uh-hide{margin-left:auto;color:#6b7a8c;font-size:12px}
+  .uh-list{margin-top:8px;border:1px solid #d6dde8;border-radius:8px;overflow:hidden;background:#fff}
+  .uh-row{display:grid;grid-template-columns:92px 32px 120px minmax(0,1fr) 78px auto;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #eef1f5}
+  .uh-row:first-child{border-top:none;background:#f7faff}
+  .uh-row b{color:#1a3560}
+  .uh-type{border-radius:4px;padding:1px 5px;font-weight:700;text-align:center;font-size:11px}
+  .uh-type.fs{background:#fde7d6;color:#a34a00}.uh-type.hv{background:#e3eefc;color:#1a5fb4}
+  .uh-c1{font-weight:600;color:#223}.uh-c1 small{font-weight:400;color:#8a96a8}
+  .uh-hm{color:#556;white-space:nowrap}
+  .uh-act{text-align:right;white-space:nowrap}.uh-act a{color:#1a3560;font-weight:700;cursor:pointer;margin-left:6px}
+  .uh-tag{font-size:10.5px;color:#fff;border-radius:10px;padding:2px 7px;margin-left:3px}.uh-tag.ih{background:#d35400}.uh-tag.ac{background:#1a5fb4}
+  .uh-foot{display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .uh-foot button{background:#1a3560;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .uh-foot a{color:#1a5fb4;text-decoration:underline;cursor:pointer}
+  .uh-hmnote{margin-left:auto;color:#6b7a8c}
+  #hm-note{color:#a35a00;font-size:12px;font-weight:700;margin-top:4px}
+  #pw-box{margin-top:6px;border:1px solid #d6dde8;border-radius:10px;overflow:hidden;background:#fff}
+  .pw-head{background:#fff8e1;padding:7px 12px;font-size:12px;color:#7a5a00;font-weight:700}
+  .pw-item{padding:8px 12px;border-top:1px solid #eef1f5;font-size:12.5px;cursor:pointer;color:#1a3560;font-weight:600}
+  .pw-item:hover{background:#f3f8ff}.pw-item span{color:#8a96a8;font-size:11px;font-weight:400}
+  @media (max-width:900px){.uh-row{grid-template-columns:80px 30px minmax(0,1fr) auto}.uh-row>span:nth-child(3),.uh-hm{display:none}}
   .sr-tag.ih-missing { animation:ihTagBlink .55s ease-in-out 5; background:#1a5fb4; color:#fff; border-color:#1a5fb4; filter:hue-rotate(0deg); }
   .sr-tag { margin-left:6px; background:#eef3fb; color:#1a3560; border:1px solid #9fb3d1; border-radius:3px;
             padding:0 5px; font-size:10px; font-weight:700; white-space:nowrap; }
@@ -1164,7 +1201,7 @@
   </div>
 
   <!-- ☁ Sync status -->
-  <div id="sync-bar" onclick="window._lastSyncStatus==='offline'?supabaseSetupTable():manualSync()" title="Click to sync or setup"
+  <div id="sync-bar" onclick="connCheckOpen()" title="Connection check"
     style="display:flex;align-items:center;gap:6px;cursor:pointer;
     background:rgba(255,255,255,.12);border-radius:20px;padding:4px 12px;
     flex-shrink:0;user-select:none">
@@ -2369,6 +2406,10 @@
             <select id="sup-ih-months" onchange="supRenderInhausDue()" style="padding:6px;border:1px solid var(--border);border-radius:5px">
               <option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></label>
           <span style="font-size:12px;color:#6b7a8c">From each unit's latest In-House page · tanks 12-year hydro · PADs 5 years</span>
+          <span id="sup-ih-stats" style="display:flex;gap:6px;font-size:12px;font-weight:700"></span>
+          <span style="margin-left:auto;display:flex;gap:6px">
+            <button class="btn-add" style="padding:5px 10px;font-size:12px;background:#217a3c" onclick="supIhExport('csv')">⬇ Excel</button>
+            <button class="btn-add" style="padding:5px 10px;font-size:12px" onclick="supIhExport('print')">🖨 Print</button></span>
         </div>
         <div style="overflow:auto;max-height:360px">
         <table style="width:100%;border-collapse:collapse;font-size:13px">
@@ -2376,6 +2417,21 @@
             <th style="padding:7px 8px;text-align:left">Due</th><th style="padding:7px 8px;text-align:left">Status</th><th style="padding:7px 8px;text-align:left">Last In-House</th></tr></thead>
           <tbody id="sup-ih-body"></tbody>
         </table></div>
+      </div>
+    </div>
+
+    <!-- Shift package -->
+    <div class="card">
+      <div class="card-header">📦 Shift package</div>
+      <div class="card-body">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input type="date" id="sp-date" onchange="spRefresh()" style="padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:14px">
+          <select id="sp-shift" onchange="spRefresh()" style="padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:14px"><option value="">All shifts</option></select>
+          <label style="font-size:13px"><input type="checkbox" id="sp-tc" checked> Time Cards</label>
+          <button class="btn-add" onclick="spPrint()" style="padding:8px 14px">🖨 Print / PDF</button>
+          <button class="btn-add" onclick="spCsv()" style="padding:8px 14px;background:#217a3c">⬇ Excel</button>
+        </div>
+        <div id="sp-info" style="font-size:13px;margin-top:8px;color:#334"></div>
       </div>
     </div>
 
@@ -4492,6 +4548,7 @@ function setSyncStatus(s, detail) {
   }
   window._lastSyncStatus = s;
   window._lastSyncStatusAt = Date.now();
+  if (s === 'online') window._lastSyncOkAt = Date.now();
 }
 
 // Back online after starting without a signal: connect again by itself and
@@ -14816,7 +14873,9 @@ var WHATS_NEW = [
     'Works without a signal: the app opens and prints offline, connects again by itself and uploads what was saved meanwhile (the top bar shows how many reports are waiting).',
     'Start time is shared between devices: asked once per shift, and not at all when your report already has a Time In.',
     'Time Card takes each technician\u2019s truck from their own line in the shift\u2019s reports.',
-    '\u201cIn-House\u201d spelled correctly; a blue \u201c\uD83D\uDD25 In-House?\u201d blinks in Saved Reports.' ] },
+    '\u201cIn-House\u201d spelled correctly; a blue \u201c\uD83D\uDD25 In-House?\u201d blinks in Saved Reports.',
+    'Field Report: a progress strip of the required fields stays at the top; the unit\u2019s report history appears under Unit (with a warning if the Hour Meter is lower than before); C2 and C3 offer what was written before for a similar C1.',
+    'Tap the sync status for a connection check. Supervisor: Shift package (Time Cards and all reports of a shift in one file, or Excel) and Excel / Print for Coming due.' ] },
   { v: '4.61', items: [
     'Saved Reports: \uD83D\uDDA8 Print on other technicians\u2019 reports (with their In-House page).',
     '\uD83D\uDD25 In-House / \u2744\ufe0f A/C tags open the saved page of that report; on someone else\u2019s report they open it for viewing.' ] },
@@ -17590,6 +17649,480 @@ function srOpenPart(i, part) {
   };
   setTimeout(go, 150);
 }
+
+// ══ Field report helpers: progress strip, unit history, past wording ═══════
+// Progress strip: the required fields only (the same ones Save checks), one
+// chip each, green when filled. It stays at the top while the form scrolls;
+// a red chip jumps to its field.
+function frpVal(id) { return ((document.getElementById(id) || {}).value || '').trim(); }
+var FRP_ITEMS = [
+  { k: 'WO #',        ok: () => !!frpVal('f-workorder'), go: 'f-workorder' },
+  { k: 'Notif #',     ok: () => !!frpVal('f-notif'),     go: 'f-notif' },
+  { k: 'Hour Meter',  ok: () => !!frpVal('f-hours') || !!document.getElementById('f-lockout')?.checked, go: 'f-hours' },
+  { k: 'Technician',  ok: () => (techRows || []).some(id => techData[id] && techData[id].name && techData[id].name.trim()), go: 'sec-techs' },
+  { k: 'Job Type',    ok: () => !!jobType,   go: 'sec-status' },
+  { k: 'Job Status',  ok: () => !!jobStatus, go: 'sec-status' },
+  { k: 'C1',          ok: () => !!frpVal('f-c1'), go: 'f-c1' },
+  { k: 'C2',          ok: () => !!frpVal('f-c2'), go: 'f-c2' },
+  { k: 'C3',          ok: () => !!frpVal('f-c3'), go: 'f-c3' },
+  { k: 'C4 ×2',  ok: () => (selectedComplications && selectedComplications.size >= 2), go: 'complications-grid' },
+];
+function frpRefresh() {
+  const view = document.getElementById('view-fr');
+  if (!view) return;
+  let box = document.getElementById('fr-progress');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'fr-progress';
+    view.insertBefore(box, view.firstChild);
+  }
+  let done = 0;
+  const chips = FRP_ITEMS.map((it, i) => {
+    let ok = false; try { ok = !!it.ok(); } catch (e) {}
+    if (ok) done++;
+    return '<span class="frp-chip ' + (ok ? 'ok' : 'no') + '" onclick="frpGo(' + i + ')">' + (ok ? '✔ ' : '✖ ') + escapeHtml(it.k) + '</span>';
+  }).join('');
+  const all = done === FRP_ITEMS.length;
+  const html = '<div class="frp-top"><b>' + (all ? '✔ Ready to save' : 'Report progress') + '</b>' +
+    '<div class="frp-bar"><div style="width:' + Math.round(done / FRP_ITEMS.length * 100) + '%"></div></div>' +
+    '<b>' + done + ' / ' + FRP_ITEMS.length + '</b></div><div class="frp-chips">' + chips + '</div>';
+  if (box._html !== html) { box.innerHTML = html; box._html = html; }
+  box.classList.toggle('all', all);
+  frpPin();
+}
+// Kept in view while the form scrolls. CSS sticky does not work here: the
+// content area is the nearest scroll box but the page itself is what scrolls
+// on a tablet, so the strip is pinned under the top bar by hand.
+function frpPin() {
+  const box = document.getElementById('fr-progress');
+  const view = document.getElementById('view-fr');
+  if (!box || !view || view.style.display === 'none') return;
+  let ph = document.getElementById('fr-progress-ph');
+  if (!ph) { ph = document.createElement('div'); ph.id = 'fr-progress-ph'; view.insertBefore(ph, box); }
+  const bar = document.getElementById('sync-bar');
+  let top = 0, n = bar;
+  while (n && n !== document.body) { const cs = getComputedStyle(n); if (cs.position === 'fixed' || cs.position === 'sticky') { top = n.getBoundingClientRect().bottom; break; } n = n.parentElement; }
+  const anchor = (box.classList.contains('float') ? ph : box).getBoundingClientRect();
+  const vr = view.getBoundingClientRect();
+  if (anchor.top < top + 6) {
+    if (!box.classList.contains('float')) { ph.style.height = box.offsetHeight + 14 + 'px'; box.classList.add('float'); }
+    box.style.top = (top + 6) + 'px'; box.style.left = vr.left + 'px'; box.style.width = vr.width + 'px';
+  } else if (box.classList.contains('float')) {
+    box.classList.remove('float'); box.style.top = box.style.left = box.style.width = ''; ph.style.height = '0';
+  }
+}
+function frpGo(i) {
+  const it = FRP_ITEMS[i]; if (!it) return;
+  const el = document.getElementById(it.go); if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 350);
+  el.classList.add('frp-flash'); setTimeout(() => el.classList.remove('frp-flash'), 1600);
+}
+
+// ── Unit history ────────────────────────────────────────────────────────
+// Every report of the chosen unit on this device, newest first, under the
+// Unit field: what was done, by whom, the hour meter, parts. Nothing is
+// downloaded for it.
+function uhReportsFor(unit) {
+  unit = String(unit || '').trim();
+  if (!unit) return [];
+  const me = window._editingReportId;
+  return (loadSavedReports() || []).map((r, i) => ({ r, i }))
+    .filter(x => x.r && String(x.r.unit || '').trim() === unit && (!me || x.r.id !== me))
+    .sort((a, b) => String(b.r.date || '').localeCompare(String(a.r.date || '')) ||
+                    String(b.r.savedAt || '').localeCompare(String(a.r.savedAt || '')));
+}
+function uhHours(r) { const n = parseInt(String(r.hours || '').replace(/\D/g, ''), 10); return isNaN(n) ? 0 : n; }
+function uhFmtDate(d) {
+  if (!d) return '';
+  const [y, m, dd] = String(d).split('-');
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(+m || 1) - 1];
+  return (dd || '') + ' ' + M + ' ' + (y || '');
+}
+function uhRender(force) {
+  const unit = (dropdownRegistry['unit']?.input?.value || '').trim();
+  const key = unit + '|' + (window._editingReportId || '') + '|' + (window._uhAll ? 1 : 0) + '|' + (loadSavedReports() || []).length;
+  let box = document.getElementById('unit-hist');
+  if (!force && box && box._key === key) return;
+  const anchor = document.getElementById('dd-unit')?.closest('.form-group');
+  if (!anchor) return;
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'unit-hist';
+    anchor.parentElement.insertBefore(box, anchor.nextSibling);
+  }
+  box._key = key;
+  const list = uhReportsFor(unit);
+  if (!unit || !list.length) { box.style.display = 'none'; box.innerHTML = ''; uhHourCheck(); return; }
+  box.style.display = '';
+  let collapsed = false;
+  try { collapsed = localStorage.getItem('aircon_uh_collapsed') === '1'; } catch (e) {}
+  const short = n => String(n || '').split(/\s{2,}/)[0].trim();
+  const maxH = list.reduce((m, x) => Math.max(m, uhHours(x.r)), 0);
+  const last = list[0].r;
+  const head = '<div class="uh-head" onclick="uhToggle()">🕘 <b>Unit ' + escapeHtml(unit) + ' — report history</b>' +
+    ' <span class="uh-sub">· ' + list.length + ' report' + (list.length === 1 ? '' : 's') +
+    (collapsed ? ' · last ' + escapeHtml(uhFmtDate(last.date)) + ' ' + escapeHtml(short((last.techs || [])[0]?.name)) : '') + '</span>' +
+    '<span class="uh-hide">' + (collapsed ? '▸ show' : '▾ hide') + '</span></div>';
+  if (collapsed) { box.innerHTML = head; uhHourCheck(); return; }
+  const shown = window._uhAll ? list : list.slice(0, 5);
+  const rows = shown.map(({ r, i }) => {
+    const t = (r.type || r.jobType || '') === 'HVAC' ? 'HV' : 'FS';
+    const parts = (r.parts || []).filter(p => p.partNo).slice(0, 4).map(p => (p.qty || 1) + '× ' + p.partNo).join(', ');
+    const tags = (ihHasPrintData(r.inhaus) ? '<span class="uh-tag ih">🔥 In-House</span>' : '') +
+                 ((r.hvac && hvHasData(r.hvac)) ? '<span class="uh-tag ac">❄️ A/C</span>' : '');
+    return '<div class="uh-row"><b>' + escapeHtml(uhFmtDate(r.date)) + '</b>' +
+      '<span class="uh-type ' + t.toLowerCase() + '">' + t + '</span>' +
+      '<span>' + escapeHtml(short((r.techs || [])[0]?.name)) + '</span>' +
+      '<span class="uh-c1">' + escapeHtml(String(r.c1 || '').split('\n')[0].slice(0, 70)) +
+        (parts ? '<br><small>Parts: ' + escapeHtml(parts) + '</small>' : '') + '</span>' +
+      '<span class="uh-hm">' + (uhHours(r) ? '⏱ ' + uhHours(r).toLocaleString('en-US').replace(/,/g, ' ') : '') + '</span>' +
+      '<span class="uh-act">' + tags + '<a onclick="uhOpen(' + i + ')">Open ›</a></span></div>';
+  }).join('');
+  const lastFs = list.find(x => (x.r.type || x.r.jobType) !== 'HVAC' && (x.r.parts || []).some(p => p.partNo));
+  box.innerHTML = head + '<div class="uh-list">' + rows + '</div><div class="uh-foot">' +
+    (lastFs ? '<button type="button" onclick="uhUseParts(' + lastFs.i + ')">Use parts from ' + escapeHtml(uhFmtDate(lastFs.r.date)) + '</button>' : '') +
+    (list.length > 5 ? '<a onclick="window._uhAll=!window._uhAll;uhRender(true)">' + (window._uhAll ? 'Show last 5' : 'Show all ' + list.length + ' ›') + '</a>' : '') +
+    (maxH ? '<span class="uh-hmnote">Hour Meter last: ' + maxH.toLocaleString('en-US').replace(/,/g, ' ') + '</span>' : '') + '</div>';
+  uhHourCheck();
+}
+function uhToggle() {
+  try { localStorage.setItem('aircon_uh_collapsed', localStorage.getItem('aircon_uh_collapsed') === '1' ? '0' : '1'); } catch (e) {}
+  uhRender(true);
+}
+function uhOpen(i) {
+  const r = (loadSavedReports() || [])[i];
+  if (!r) return;
+  if (!canEditReport(r)) { previewSavedReport(i); return; }
+  if (window._formDirty && !confirm('Open ' + (r.reportNum || 'this report') + '? What is on the form now and not saved will be replaced.')) return;
+  loadReportIntoForm(i);
+}
+function uhUseParts(i) {
+  const r = (loadSavedReports() || [])[i];
+  const parts = ((r && r.parts) || []).filter(p => p.partNo || p.desc);
+  if (!parts.length) return;
+  if (!confirm('Add ' + parts.length + ' part(s) from ' + (r.reportNum || 'that report') + '? Empty rows are removed first.')) return;
+  [...partRows].forEach(id => {
+    if (!partData[id]?.partNo && !document.getElementById(`pdesc-${id}`)?.value?.trim()) removePartRow(id);
+  });
+  parts.forEach(p => {
+    addPartRow();
+    const id = partIdCounter;
+    const qEl = document.getElementById(`qty-${id}`), dEl = document.getElementById(`pdesc-${id}`);
+    if (qEl) qEl.value = p.qty || 1;
+    if (dEl) dEl.value = p.desc || '';
+    partData[id] = { qty: p.qty || 1, partNo: p.partNo || '', desc: p.desc || '', unit: p.unit || '' };
+    try { applyPartUnitToRow(id, p.unit); } catch (e) {}
+    const dd = dropdownRegistry[`part-${id}`];
+    if (dd && p.partNo) { dd.selected = { _custom: true, value: p.partNo }; dd.input.value = p.partNo; dd.wrap.classList.add('has-value'); }
+  });
+  window._formDirty = true;
+  snack('✔ ' + parts.length + ' part(s) added');
+}
+// Hour Meter lower than on an earlier report of the same unit: probably a typo.
+function uhHourCheck() {
+  const el = document.getElementById('f-hours');
+  if (!el) return;
+  let note = document.getElementById('hm-note');
+  const unit = (dropdownRegistry['unit']?.input?.value || '').trim();
+  const v = parseInt(String(el.value || '').replace(/\D/g, ''), 10);
+  let msg = '';
+  if (unit && !isNaN(v) && v > 0) {
+    const prev = uhReportsFor(unit).filter(x => uhHours(x.r) > v)
+      .sort((a, b) => uhHours(b.r) - uhHours(a.r))[0];
+    if (prev) msg = '⚠ Lower than ' + uhHours(prev.r).toLocaleString('en-US').replace(/,/g, ' ') + ' on ' + uhFmtDate(prev.r.date) + ' — check the number';
+  }
+  if (!msg) { if (note) note.remove(); return; }
+  if (!note) {
+    note = document.createElement('div');
+    note.id = 'hm-note';
+    (el.closest('.form-group') || el.parentElement).appendChild(note);
+  }
+  note.textContent = msg;
+}
+
+// ── Past wording for C2 / C3 ────────────────────────────────────────────
+// While C2 or C3 has focus: what was written before on reports with a
+// similar C1, this unit first. A tap puts it in; it can be edited after.
+function pwWords(s) {
+  return new Set(String(s || '').toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 2));
+}
+function pwSim(a, b) {
+  if (!a.size || !b.size) return 0;
+  let n = 0; a.forEach(w => { if (b.has(w)) n++; });
+  return n / Math.max(a.size, b.size);
+}
+function pwSuggest(field) {
+  const c1 = frpVal('f-c1');
+  if (!c1) return [];
+  const A = pwWords(c1);
+  const unit = (dropdownRegistry['unit']?.input?.value || '').trim();
+  const me = window._editingReportId;
+  const seen = new Set(), out = [];
+  (loadSavedReports() || []).filter(r => r && r.id !== me && String(r[field] || '').trim())
+    .map(r => ({ r, s: pwSim(A, pwWords(r.c1)) + (unit && r.unit === unit ? 0.15 : 0) }))
+    .filter(x => x.s >= 0.5)
+    .sort((a, b) => b.s - a.s || String(b.r.date || '').localeCompare(String(a.r.date || '')))
+    .forEach(x => {
+      const t = String(x.r[field]).trim(), k = t.toUpperCase().replace(/\s+/g, ' ');
+      if (seen.has(k) || out.length >= 4) return;
+      seen.add(k); out.push(x.r);
+    });
+  return out;
+}
+function pwShow(field) {
+  const ta = document.getElementById('f-' + field);
+  if (!ta) return;
+  pwHide();
+  const list = pwSuggest(field);
+  if (!list.length) return;
+  const box = document.createElement('div');
+  box.id = 'pw-box';
+  const ini = n => String(n || '').split(/\s{2,}/)[0].trim().split(' ').map(w => w[0] || '').join('').toUpperCase();
+  box.innerHTML = '<div class="pw-head">💡 Written before for “' + escapeHtml(frpVal('f-c1').slice(0, 40)) + '” — tap to insert</div>' +
+    list.map((r, k) => '<div class="pw-item" onmousedown="event.preventDefault()" onclick="pwPick(\'' + field + '\',' + k + ')">' +
+      escapeHtml(String(r[field]).trim().slice(0, 160)) + (String(r[field]).trim().length > 160 ? '…' : '') +
+      ' <span>· ' + escapeHtml(r.unit || '') + ' · ' + escapeHtml(uhFmtDate(r.date)) + ' · ' + escapeHtml(ini((r.techs || [])[0]?.name)) + '</span></div>').join('');
+  box._list = list;
+  ta.parentElement.insertBefore(box, ta.nextSibling);
+}
+function pwHide() { document.getElementById('pw-box')?.remove(); }
+function pwPick(field, k) {
+  const box = document.getElementById('pw-box');
+  const r = box && box._list && box._list[k];
+  const ta = document.getElementById('f-' + field);
+  if (!r || !ta) return;
+  if (ta.value.trim() && !confirm('Replace what is in ' + field.toUpperCase() + ' now?')) return;
+  ta.value = String(r[field]).trim();
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+  try { autoGrow(ta); } catch (e) {}
+  pwHide();
+  frpRefresh();
+}
+function frxWire() {
+  if (window._frxWired) return;
+  const view = document.getElementById('view-fr');
+  if (!view) return;
+  window._frxWired = true;
+  let t = 0;
+  const kick = () => { clearTimeout(t); t = setTimeout(() => { try { frpRefresh(); uhRender(); } catch (e) { console.warn('frx:', e); } }, 250); };
+  ['input', 'change', 'click'].forEach(ev => view.addEventListener(ev, kick, true));
+  ['c2', 'c3'].forEach(f => {
+    const ta = document.getElementById('f-' + f);
+    if (!ta) return;
+    ta.addEventListener('focus', () => pwShow(f));
+    ta.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ta) pwHide(); }, 200));
+  });
+  document.getElementById('f-hours')?.addEventListener('input', uhHourCheck);
+  window.addEventListener('scroll', frpPin, { passive: true });
+  document.querySelector('.content')?.addEventListener('scroll', frpPin, { passive: true });
+  window.addEventListener('resize', frpPin);
+  // Loading, clearing and syncing change the form without a keystroke.
+  setInterval(() => { if (window._currentView === 'fr' && !document.hidden) { try { frpRefresh(); uhRender(); } catch (e) {} } }, 2000);
+  kick();
+}
+
+// ── Connection check ────────────────────────────────────────────────────
+// Tapping the sync status opens this: version, internet, server, offline
+// copy, last sync, reports waiting, and the exact error. A screenshot of it
+// says what is wrong with a tablet.
+async function connCheckOpen() {
+  document.getElementById('conn-check')?.remove();
+  const el = document.createElement('div');
+  el.id = 'conn-check';
+  el.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(13,27,46,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+  el.onclick = e => { if (e.target === el) el.remove(); };
+  el.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.35)">' +
+    '<div style="font-size:18px;font-weight:800;color:#1a3560;margin-bottom:10px">📶 Connection check</div>' +
+    '<div id="cc-rows" style="font-size:14px">Checking…</div><div id="cc-msg"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">' +
+    '<button onclick="manualSync();setTimeout(connCheckOpen,2500)" style="background:#1a3560;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:700">↻ Sync now</button>' +
+    '<button onclick="document.getElementById(\'conn-check\').remove()" style="background:#eef1f5;color:#1a3560;border:1px solid #c8d0dc;border-radius:8px;padding:9px 14px;font-weight:700">Close</button></div></div>';
+  document.body.appendChild(el);
+  const ok = t => '<span style="color:#1e7a3c;font-weight:700">✔ ' + t + '</span>';
+  const bad = t => '<span style="color:#c0392b;font-weight:700">✖ ' + t + '</span>';
+  const warn = t => '<span style="color:#a35a00;font-weight:700">' + t + '</span>';
+  const rows = [];
+  let err = '';
+  const cur = (document.getElementById('app-ver-badge')?.textContent || '').replace(/^v/, '');
+  let latest = '';
+  try {
+    const res = await Promise.race([fetch('version.json?t=' + Date.now(), { cache: 'no-store' }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]);
+    latest = ((await res.json()) || {}).version || '';
+  } catch (e) {}
+  rows.push(['App version', latest ? (latest === cur ? ok('v' + cur + ' (latest)') : warn('v' + cur + ' → v' + latest + ' available')) : 'v' + cur]);
+  rows.push(['Internet', navigator.onLine === false ? bad('No') : ok('Yes')]);
+  let server = bad('No client'), t0 = Date.now();
+  if (typeof supabase === 'undefined') { server = bad('Library not loaded'); err = 'The cloud library did not load — the app was opened without a signal. It loads by itself when the signal is back.'; }
+  else if (window._sbClient) {
+    try {
+      const r = await Promise.race([_sbClient.from('field_reports').select('report_num').limit(1),
+        new Promise(res => setTimeout(() => res({ error: { message: 'No answer in 8 s' } }), 8000))]);
+      if (r.error) { server = bad('Error'); err = r.error.message || String(r.error); }
+      else server = ok('Answers (' + (Date.now() - t0) + ' ms)');
+    } catch (e) { server = bad('Error'); err = e.message; }
+  }
+  rows.push(['Cloud server', server]);
+  const sw = ('serviceWorker' in navigator) && navigator.serviceWorker.controller;
+  rows.push(['Offline copy', sw ? ok('Saved') : warn('Not yet — open once with internet')]);
+  const at = window._lastSyncOkAt;
+  rows.push(['Last sync', at ? new Date(at).toTimeString().slice(0, 5) : warn('Not this session')]);
+  let waiting = 0;
+  try { const seen = getCloudSeen(); waiting = (loadSavedReports() || []).filter(r => r && r.reportNum && !isInCloud(r, seen)).length; } catch (e) {}
+  rows.push(['Waiting to upload', waiting ? warn(waiting + ' report' + (waiting === 1 ? '' : 's')) : ok('Nothing')]);
+  const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  rows.push(['Opened from', standalone ? ok('Home Screen') : warn('Browser tab')]);
+  rows.push(['Device', escapeHtml((navigator.userAgent.match(/\(([^)]+)\)/) || [, ''])[1].slice(0, 40))]);
+  const box = document.getElementById('cc-rows');
+  if (!box) return;
+  box.innerHTML = '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px">' +
+    rows.map(r => '<span style="color:#5b6b80">' + r[0] + '</span><span style="text-align:right">' + r[1] + '</span>').join('') + '</div>';
+  let hint = '';
+  if (/fetch|network|load failed/i.test(err)) hint = 'The server cannot be reached from this network. Try mobile data; if that works, the Wi-Fi blocks it.';
+  else if (/jwt|apikey|401|403/i.test(err)) hint = 'The server refused the key. Tell Pavlo.';
+  const m = document.getElementById('cc-msg');
+  if (m) m.innerHTML = (err ? '<div style="margin-top:10px;background:#fde7e7;color:#a32d2d;border-radius:8px;padding:8px 10px;font-size:13px">' + escapeHtml(err) + (hint ? '<br><b>' + escapeHtml(hint) + '</b>' : '') + '</div>' : '') +
+    (!standalone ? '<div style="margin-top:8px;font-size:12px;color:#5b6b80">Tip: Share → Add to Home Screen, so Safari does not clear the app’s data.</div>' : '');
+}
+
+
+// ── Supervisor: shift package ───────────────────────────────────────────
+// One date and shift: a Time Card for every technician on it (built from the
+// times on their report lines), then every field report once with its
+// In-House and A/C pages, in one file. Excel gives the same shift as a table.
+function spReports() {
+  const d = document.getElementById('sp-date')?.value || '';
+  const sh = document.getElementById('sp-shift')?.value || '';
+  return (loadSavedReports() || []).filter(r => r && r.date === d && (!sh || (r.shift || '') === sh));
+}
+function spRefresh() {
+  const dEl = document.getElementById('sp-date');
+  if (!dEl) return;
+  if (!dEl.value) { try { dEl.value = getEffectiveReportDate(); } catch (e) { dEl.value = isoLocalDate(new Date()); } }
+  const sel = document.getElementById('sp-shift');
+  const shifts = [...new Set((loadSavedReports() || []).filter(r => r && r.date === dEl.value).map(r => r.shift || ''))].sort();
+  const keep = sel.value;
+  sel.innerHTML = '<option value="">All shifts</option>' + shifts.map(s => '<option' + (s === keep ? ' selected' : '') + '>' + escapeHtml(s || '—') + '</option>').join('');
+  const reps = spReports();
+  const techs = spTechs(reps);
+  const ih = reps.filter(r => ihHasPrintData(r.inhaus)).length, ac = reps.filter(r => r.hvac && hvHasData(r.hvac)).length;
+  const missing = techs.filter(t => t.lines.some(l => !l.start || !l.end)).map(t => t.name);
+  const info = document.getElementById('sp-info');
+  if (info) info.innerHTML = reps.length
+    ? '<b>' + techs.length + '</b> technician' + (techs.length === 1 ? '' : 's') + ' · <b>' + reps.length + '</b> report' + (reps.length === 1 ? '' : 's') +
+      (ih ? ' · 🔥 ' + ih + ' In-House' : '') + (ac ? ' · ❄️ ' + ac + ' A/C' : '') +
+      (missing.length ? '<div style="color:#a35a00;margin-top:4px">⚠ No Time In / Out on a report: ' + missing.map(escapeHtml).join(', ') + '</div>' : '')
+    : '<span style="color:#888">No reports for this date' + (sel.value ? ' and shift' : '') + '</span>';
+}
+function spTechs(reps) {
+  const by = {};
+  const db = (typeof getTechniciansDB === 'function' ? getTechniciansDB() : []) || [];
+  reps.forEach(r => (r.techs || []).forEach((t, i) => {
+    const name = String(t.name || '').split(/\s{2,}/)[0].trim();
+    if (!name) return;
+    const k = name.toLowerCase();
+    const e = by[k] || (by[k] = { name, badge: '', truck: '', lines: [], ot: false, stat: false, shift: r.shift || '' });
+    const full = String(t.name || '');
+    e.badge = e.badge || (full.split(/\s{2,}/)[1] || '').trim() ||
+      ((db.find(x => sameTech(String(x).split(/\s{2,}/)[0], name)) || '').split(/\s{2,}/)[1] || '').trim();
+    e.truck = e.truck || String(t.truck || (i === 0 ? r.truck : '') || '').trim();
+    if (t.ot) e.ot = true;
+    if (t.stat) e.stat = true;
+    e.lines.push({ fr: r.reportNum || '', job: 'SCL ' + (r.unit || ''), start: t.timeIn || '', end: t.timeOut || '', night: String(r.shift || '').endsWith('N') });
+  }));
+  const k = (v, n) => { if (!v) return 9999; const [h, m] = v.split(':').map(Number); return (n && h < 12 ? 24 + h : h) * 60 + (m || 0); };
+  return Object.values(by).sort((a, b) => a.name.localeCompare(b.name)).map(e => {
+    e.lines.sort((a, b) => k(a.start, a.night) - k(b.start, b.night));
+    return e;
+  });
+}
+function spModel(e, date) {
+  const isNight = String(e.shift || '').endsWith('N');
+  let totReg = 0, totOt = 0;
+  const holiday = (typeof isCanadianHoliday === 'function') ? isCanadianHoliday(date) : '';
+  const stat = e.stat || !!holiday;
+  const lines = e.lines.map(l => {
+    const hrs = calcHours(l.start, l.end);
+    let reg = 0, ot = 0;
+    if (hrs > 0) { if (stat) { reg = hrs; ot = hrs; } else if (e.ot) ot = hrs; else reg = hrs; }
+    totReg += reg; totOt += ot;
+    return { fr: l.fr, job: l.job, start: l.start, end: l.end, reg: reg ? reg.toFixed(1) : '', ot: ot ? ot.toFixed(1) : '', night: l.night ? 'X' : '' };
+  });
+  return { name: e.name, badge: e.badge, truck: e.truck, date, endDate: isNight ? addDaysLocal(date, 1) : date,
+    shift: e.shift || '—', isNight, lines, totReg: totReg ? totReg.toFixed(1) : '', totOt: totOt ? totOt.toFixed(1) : '',
+    hasNight: isNight ? 'X' : '', stat: stat ? (holiday || 'STAT') : '' };
+}
+async function spPrint() {
+  const reps = spReports();
+  if (!reps.length) { snack('No reports for this shift'); return; }
+  if (typeof PDFLib === 'undefined') { snack('⚠ PDF library not loaded — check your connection'); return; }
+  let win = null;
+  try { win = window.open('', '_blank', 'width=1100,height=800,scrollbars=yes'); } catch (e) {}
+  if (!win) { snack('⚠ Pop-ups blocked — allow pop-ups for this site'); return; }
+  try { win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Shift package</title></head><body style="font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;color:#1a3560">Preparing the shift package…</body></html>'); win.document.close(); } catch (e) {}
+  const skipped = [];
+  try {
+    const date = document.getElementById('sp-date').value;
+    const doc = await PDFLib.PDFDocument.create();
+    if (document.getElementById('sp-tc')?.checked !== false) {
+      for (const e of spTechs(reps)) { try { await _drawTimeCardPage(doc, spModel(e, date)); } catch (x) { console.warn('TC page', e.name, x); } }
+    }
+    const sorted = reps.slice().sort((a, b) => String(a.reportNum).localeCompare(String(b.reportNum)));
+    for (const r of sorted) {
+      try {
+        const blob = await _buildFieldReportPdfBlob(r);
+        const src = await PDFLib.PDFDocument.load(await blob.arrayBuffer());
+        (await doc.copyPages(src, src.getPageIndices())).forEach(pg => doc.addPage(pg));
+        if (ihHasPrintData(r.inhaus)) await _drawInhausPage(doc, Object.assign({}, r.inhaus, { frNum: r.reportNum || r.inhaus.frNum, unit: r.unit || r.inhaus.unit }));
+      } catch (x) { console.warn('package report', r.reportNum, x); skipped.push(r.reportNum || '?'); }
+    }
+    const bytes = await doc.save();
+    const sh = document.getElementById('sp-shift').value;
+    _showPdfInWindow(win, bytes, 'Shift package — ' + date + (sh ? ' ' + sh : ''), doc.getPageCount());
+    snack('✔ ' + doc.getPageCount() + ' page(s)' + (skipped.length ? ' — not included: ' + skipped.join(', ') : ''));
+  } catch (e) {
+    console.error('spPrint:', e);
+    try { win.close(); } catch (x) {}
+    snack('⚠ Package failed: ' + e.message);
+  }
+}
+function spCsv() {
+  const reps = spReports();
+  if (!reps.length) { snack('No reports for this shift'); return; }
+  const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['Date', 'Shift', 'Report #', 'Unit', 'Type', 'Technician', 'Truck', 'Time In', 'Time Out', 'Hours', 'OT', 'STAT', 'C1', 'In-House', 'A/C', 'Status'];
+  const rows = [];
+  reps.slice().sort((a, b) => String(a.reportNum).localeCompare(String(b.reportNum))).forEach(r => (r.techs || []).forEach((t, i) => {
+    const h = calcHours(t.timeIn, t.timeOut);
+    rows.push([r.date, r.shift, r.reportNum, r.unit, r.type || r.jobType, String(t.name || '').split(/\s{2,}/)[0], t.truck || (i === 0 ? r.truck : '') || '',
+      t.timeIn || '', t.timeOut || '', h ? h.toFixed(1) : '', t.ot ? 'Y' : '', t.stat ? 'Y' : '', String(r.c1 || '').split('\n')[0],
+      ihHasPrintData(r.inhaus) ? 'Y' : '', (r.hvac && hvHasData(r.hvac)) ? 'Y' : '', r.jobStatus || r.status || '']);
+  }));
+  const csv = '﻿' + [head].concat(rows).map(x => x.map(esc).join(',')).join('\r\n');
+  const d = document.getElementById('sp-date').value, sh = document.getElementById('sp-shift').value;
+  _downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'Shift_' + d + (sh ? '_' + sh : '') + '.csv');
+}
+
+// ── Supervisor: coming due, counts and export ───────────────────────────
+function supIhExport(kind) {
+  const list = window._supIhList || [];
+  if (!list.length) { snack('Nothing in the list'); return; }
+  const st = x => x.left < 0 ? 'OVERDUE' : 'in ' + x.left + ' mo';
+  if (kind === 'csv') {
+    const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const csv = '﻿' + [['Unit', 'Item', 'Due', 'Status', 'Last In-House', 'Report #']]
+      .concat(list.map(x => [x.unit, x.item, x.due, st(x), x.r && x.r.date, x.r && x.r.reportNum]))
+      .map(r => r.map(esc).join(',')).join('\r\n');
+    _downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'Coming_due_' + isoLocalDate(new Date()) + '.csv');
+    return;
+  }
+  const rows = list.map(x => '<tr><td><b>' + escapeHtml(x.unit) + '</b></td><td>' + escapeHtml(x.item) + '</td><td>' + escapeHtml(x.due) +
+    '</td><td style="color:' + (x.left < 0 ? '#c0392b' : '#a35a00') + ';font-weight:700">' + st(x) + '</td><td>' + escapeHtml((x.r && x.r.date) || '') + '</td></tr>').join('');
+  openPrintWindow('<h2 style="color:#1a3560;margin:0 0 8px">Coming due — ' + isoLocalDate(new Date()) + '</h2>' +
+    '<table style="width:100%;border-collapse:collapse;font:13px Arial" border="1" cellpadding="5"><tr style="background:#1a3560;color:#fff"><th>Unit</th><th>Item</th><th>Due</th><th>Status</th><th>Last In-House</th></tr>' + rows + '</table>', 'Coming due');
+}
+
 // Someone else's report: printed as it was saved, without opening it.
 async function srPrintReport(i) {
   const r = (loadSavedReports() || [])[i];
@@ -17713,6 +18246,13 @@ function supRenderInhausDue() {
   window._supIhList = list;
   const cnt = document.getElementById('sup-ih-count');
   if (cnt) cnt.textContent = list.length ? '(' + list.length + ')' : '';
+  const stats = document.getElementById('sup-ih-stats');
+  if (stats) {
+    const over = list.filter(x => x.left < 0).length, soon = list.filter(x => x.left >= 0 && x.left <= 1).length;
+    const pill = (n, t, bg, c) => n ? '<span style="background:' + bg + ';color:' + c + ';border-radius:10px;padding:2px 9px">' + t + ' ' + n + '</span>' : '';
+    stats.innerHTML = pill(over, 'Overdue', '#fde7e7', '#b3261e') + pill(soon, 'Within a month', '#fff3cd', '#7a4b00') +
+      pill(list.length - over - soon, 'Later', '#eef1f5', '#4a5568');
+  }
   if (!list.length) { body.innerHTML = '<tr><td colspan="5" style="padding:14px;color:#888;text-align:center">Nothing due in this period</td></tr>'; return; }
   body.innerHTML = list.map((x, i) => {
     const over = x.left < 0;
@@ -17746,7 +18286,7 @@ function switchView(view) {
   if (view === 'tc')     initTimeCardView();
   if (view === 'db')     renderDBTable('parts');
   if (view === 'flra')   initFLRAView();
-  if (view === 'super')  { initSuperFilterTechs(); renderSuggestionsPanel(); }
+  if (view === 'super')  { initSuperFilterTechs(); renderSuggestionsPanel(); try { spRefresh(); } catch (e) { console.warn('spRefresh:', e); } }
   if (view === 'hvac') { try { hvInit(); hvRender(); } catch (e) { console.warn('hvac view:', e); } }
   if (view === 'inhaus') {
     try { ihAutoFill(); } catch(e) {}
@@ -18788,6 +19328,7 @@ document.addEventListener('DOMContentLoaded', function() {
         ihAddLVSTank();
       }
     } catch(e) {}
+    try { frxWire(); } catch (e) { console.warn('frxWire:', e); }
     // Always connect - hardcoded key
     var SBKEY = 'sb_publishable_uQp2rf4MOlodZUbTsN8LJA_D5CfY4Y4';
     localStorage.setItem('supabase_key', SBKEY);
