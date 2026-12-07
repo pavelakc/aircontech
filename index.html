@@ -1075,23 +1075,30 @@
   #fr-progress.all .frp-line>div{background:#27ae60}
   .frp-line{height:3px;background:#e3e8ef;border-radius:2px;overflow:hidden}
   .frp-line>div{height:100%;background:#f0a800;transition:width .4s}
-  .frp-text{font-size:12px;color:#5b6b80;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .frp-text b{color:#1a3560}.frp-text a{color:#c0392b;font-weight:700;cursor:pointer;text-decoration:underline}
-  .frp-ready{color:#1e7a3c!important}.frp-just{color:#1e7a3c;font-weight:700;transition:opacity 1s}
+  .frp-text{display:flex;align-items:center;gap:5px;margin-top:5px;overflow:hidden;white-space:nowrap}
+  .frp-b{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:12px;border:1px solid #f2b8b5;background:#fde7e7;color:#b3261e;cursor:pointer;line-height:1.3}
+  .frp-b.ok{background:#e3f5e9;color:#1e7a3c;border-color:#b7e0c4}
+  .frp-b.go{animation:frpGo .85s ease-in forwards}
+  @keyframes frpGo{0%{transform:translateX(0);opacity:1}100%{transform:translateX(320px);opacity:0}}
+  .frp-done{margin-left:auto;flex:none;font-size:11.5px;font-weight:800;color:#1e7a3c;background:#e3f5e9;border:1px solid #b7e0c4;border-radius:12px;padding:3px 9px}
+  .frp-done.pop{animation:frpPop .5s .6s ease-out}
+  @keyframes frpPop{50%{transform:scale(1.25)}}
+  .frp-ready{color:#1e7a3c;font-size:12px}
   .frp-flash{outline:3px solid #f0a800!important;outline-offset:2px}
   #unit-hist{margin:14px 0 0;border:1.5px solid #8fb3e3;background:#f3f8ff;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#334}
   .uh-head{cursor:pointer;color:#1a3560;font-size:13.5px;display:flex;align-items:center;gap:6px}
   .uh-sub{color:#6b7a8c;font-size:12px}
   .uh-all{margin-left:auto;color:#1a5fb4;font-weight:700;cursor:pointer;text-decoration:underline;font-size:12.5px}
   .uh-list{margin-top:8px;border:1px solid #d6dde8;border-radius:8px;overflow:hidden;background:#fff}
-  .uh-row{display:grid;grid-template-columns:92px 32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #eef1f5}
+  .uh-row{display:grid;grid-template-columns:92px 32px minmax(0,1fr) 84px auto;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #eef1f5}
   .uh-row:first-child{border-top:none;background:#f7faff}
   .uh-row b{color:#1a3560}
   .uh-type{border-radius:4px;padding:1px 5px;font-weight:700;text-align:center;font-size:11px}
   .uh-type.fs{background:#fde7d6;color:#a34a00}.uh-type.hv{background:#e3eefc;color:#1a5fb4}
   .uh-c1{font-weight:600;color:#223;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uh-c1 small{font-weight:400;color:#8a96a8}
   .uh-hm{color:#556;white-space:nowrap}
-  .uh-act{text-align:right;white-space:nowrap}.uh-act a{color:#1a3560;font-weight:700;cursor:pointer;margin-left:6px}
+  .uh-act{text-align:right;white-space:nowrap;display:flex;gap:6px;align-items:center;justify-content:flex-end}
+  .uh-btn{background:#fff;color:#1a3560;border:1px solid #1a3560;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}.uh-btn.dark{background:#1a3560;color:#fff}
   .uh-tag{font-size:10.5px;color:#fff;border-radius:10px;padding:2px 7px;margin-left:3px}.uh-tag.ih{background:#d35400}.uh-tag.ac{background:#1a5fb4}
   .uh-foot{display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap}
   .uh-foot button{background:#1a3560;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
@@ -17744,14 +17751,16 @@ function frpRefresh() {
   const prev = box._state || state;
   const justDone = FRP_ITEMS.filter((it, i) => state[i] && !prev[i]).map(it => it.k);
   box._state = state;
-  const miss = FRP_ITEMS.map((it, i) => state[i] ? '' : '<a onclick="frpGo(' + i + ')">' + escapeHtml(it.k) + '</a>').filter(Boolean);
+  // Missing fields are red buttons; one just filled turns green and slides
+  // off to the right into the done count.
+  const miss = FRP_ITEMS.map((it, i) => state[i] ? '' : '<button type="button" class="frp-b" onclick="frpGo(' + i + ')">' + escapeHtml(it.k) + '</button>').filter(Boolean);
+  const gone = justDone.map(k => '<span class="frp-b ok go">\u2714 ' + escapeHtml(k) + '</span>').join('');
   const html = '<div class="frp-line"><div style="width:' + Math.round(done / total * 100) + '%"></div></div><div class="frp-text">' +
-    (miss.length ? '<b>' + done + '/' + total + '</b> \u00b7 missing: ' + miss.join(', ') : '<b class="frp-ready">\u2714 Ready to save</b>') +
-    '<span class="frp-just">' + (justDone.length ? ' \u2714 ' + justDone.map(escapeHtml).join(', ') : '') + '</span></div>';
+    (miss.length ? miss.join('') : '<b class="frp-ready">\u2714 Ready to save</b>') + gone +
+    '<span class="frp-done' + (justDone.length ? ' pop' : '') + '">\u2714 ' + done + '/' + total + '</span></div>';
   if (box._html !== html) {
     box.innerHTML = html; box._html = html;
-    const j = box.querySelector('.frp-just');
-    if (j && justDone.length) setTimeout(() => { j.style.opacity = '0'; }, 900);
+    if (justDone.length) setTimeout(() => { box.querySelectorAll('.frp-b.go').forEach(e => e.remove()); box._html = ''; }, 900);
   }
   box.classList.toggle('all', !miss.length);
   frpPin();
@@ -17833,7 +17842,8 @@ function uhRowHtml(r, i) {
   const tags = (ihHasPrintData(r.inhaus) ? '<span class="uh-tag ih">🔥</span>' : '') + ((r.hvac && hvHasData(r.hvac)) ? '<span class="uh-tag ac">❄️</span>' : '');
   return '<div class="uh-row"><b>' + escapeHtml(uhFmtDate(r.date)) + '</b><span class="uh-type ' + t.toLowerCase() + '">' + t + '</span>' +
     '<span class="uh-c1">' + escapeHtml(uhShort((r.techs || [])[0]?.name)) + ' · ' + escapeHtml(String(r.c1 || '').split('\n')[0].slice(0, 60)) + '</span>' +
-    '<span class="uh-act">' + tags + '<a onclick="uhOpen(' + i + ')">Open</a> · <a onclick="uhCopy(' + i + ')">Copy</a></span></div>';
+    '<span class="uh-hm">' + (uhHours(r) ? '\u23f1 ' + uhHours(r).toLocaleString('en-US').replace(/,/g, ' ') : '') + '</span>' +
+    '<span class="uh-act">' + tags + '<button type="button" class="uh-btn" onclick="uhOpen(' + i + ')">Open</button><button type="button" class="uh-btn dark" onclick="uhCopy(' + i + ')">\uD83D\uDCCB Copy</button></span></div>';
 }
 function uhCopy(i) {
   document.getElementById('uh-big')?.remove();
