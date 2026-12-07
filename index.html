@@ -1070,28 +1070,26 @@
   @keyframes ihTagBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.15;transform:scale(1.1)}}
 
   /* progress strip, unit history, past wording */
-  #fr-progress{position:relative;z-index:60;background:#fff;border:1px solid #d6dde8;border-radius:10px;padding:9px 14px;margin:-8px 0 14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-  #fr-progress.float{position:fixed;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-  #fr-progress.all{border-color:#9fd3b0;background:#f2fbf5}
-  .frp-top{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:13px;color:#1a3560}
-  .frp-bar{flex:1;height:8px;background:#e8edf3;border-radius:4px;overflow:hidden}
-  .frp-bar>div{height:100%;background:#27ae60;transition:width .3s}
-  .frp-chips{display:flex;flex-wrap:wrap;gap:6px}
-  .frp-chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:14px;cursor:pointer;border:1px solid;user-select:none}
-  .frp-chip.ok{background:#e3f5e9;color:#1e7a3c;border-color:#b7e0c4}
-  .frp-chip.no{background:#fde7e7;color:#b3261e;border-color:#f2b8b5}
+  #fr-progress{position:relative;z-index:60;background:#fff;border-bottom:1px solid #e3e8ef;padding:0 2px 5px;margin:-8px 0 10px}
+  #fr-progress.float{position:fixed;margin:0;padding:4px 10px 5px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+  #fr-progress.all .frp-line>div{background:#27ae60}
+  .frp-line{height:3px;background:#e3e8ef;border-radius:2px;overflow:hidden}
+  .frp-line>div{height:100%;background:#f0a800;transition:width .4s}
+  .frp-text{font-size:12px;color:#5b6b80;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .frp-text b{color:#1a3560}.frp-text a{color:#c0392b;font-weight:700;cursor:pointer;text-decoration:underline}
+  .frp-ready{color:#1e7a3c!important}.frp-just{color:#1e7a3c;font-weight:700;transition:opacity 1s}
   .frp-flash{outline:3px solid #f0a800!important;outline-offset:2px}
-  #unit-hist{grid-column:1/-1;margin:8px 0 4px;border:1.5px solid #8fb3e3;background:#f3f8ff;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#334}
+  #unit-hist{margin:14px 0 0;border:1.5px solid #8fb3e3;background:#f3f8ff;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#334}
   .uh-head{cursor:pointer;color:#1a3560;font-size:13.5px;display:flex;align-items:center;gap:6px}
   .uh-sub{color:#6b7a8c;font-size:12px}
-  .uh-hide{margin-left:auto;color:#6b7a8c;font-size:12px}
+  .uh-all{margin-left:auto;color:#1a5fb4;font-weight:700;cursor:pointer;text-decoration:underline;font-size:12.5px}
   .uh-list{margin-top:8px;border:1px solid #d6dde8;border-radius:8px;overflow:hidden;background:#fff}
-  .uh-row{display:grid;grid-template-columns:92px 32px 120px minmax(0,1fr) 78px auto;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #eef1f5}
+  .uh-row{display:grid;grid-template-columns:92px 32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #eef1f5}
   .uh-row:first-child{border-top:none;background:#f7faff}
   .uh-row b{color:#1a3560}
   .uh-type{border-radius:4px;padding:1px 5px;font-weight:700;text-align:center;font-size:11px}
   .uh-type.fs{background:#fde7d6;color:#a34a00}.uh-type.hv{background:#e3eefc;color:#1a5fb4}
-  .uh-c1{font-weight:600;color:#223}.uh-c1 small{font-weight:400;color:#8a96a8}
+  .uh-c1{font-weight:600;color:#223;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uh-c1 small{font-weight:400;color:#8a96a8}
   .uh-hm{color:#556;white-space:nowrap}
   .uh-act{text-align:right;white-space:nowrap}.uh-act a{color:#1a3560;font-weight:700;cursor:pointer;margin-left:6px}
   .uh-tag{font-size:10.5px;color:#fff;border-radius:10px;padding:2px 7px;margin-left:3px}.uh-tag.ih{background:#d35400}.uh-tag.ac{background:#1a5fb4}
@@ -1104,8 +1102,8 @@
   .pw-head{background:#fff8e1;padding:7px 12px;font-size:12px;color:#7a5a00;font-weight:700}
   .pw-item{padding:8px 12px;border-top:1px solid #eef1f5;font-size:12.5px;cursor:pointer;color:#1a3560;font-weight:600}
   .pw-item:hover{background:#f3f8ff}.pw-item span{color:#8a96a8;font-size:11px;font-weight:400}
-  @media (max-width:900px){.uh-row{grid-template-columns:80px 30px minmax(0,1fr) auto}.uh-row>span:nth-child(3),.uh-hm{display:none}}
-  .sr-tag.ih-missing { animation:ihTagBlink .55s ease-in-out 5; background:#1a5fb4; color:#fff; border-color:#1a5fb4; filter:hue-rotate(0deg); }
+  .sr-tag.ih-missing.blink-on { animation:ihTagBlink .55s ease-in-out 5; }
+  .sr-tag.ih-missing { background:#1a5fb4; color:#fff; border-color:#1a5fb4; filter:hue-rotate(0deg); }
   .sr-tag { margin-left:6px; background:#eef3fb; color:#1a3560; border:1px solid #9fb3d1; border-radius:3px;
             padding:0 5px; font-size:10px; font-weight:700; white-space:nowrap; }
   /* HVAC checklist */
@@ -5526,6 +5524,19 @@ function findReportIndexById(all, id) {
 }
 
 function saveCurrentReport() {
+  // A copy still carrying the WO # and Notification # of the report it came
+  // from: asked once whether they are meant to stay.
+  try {
+    const cf = window._copyFrom;
+    if (cf && !cf.asked && !window._editingReportId && (cf.wo || cf.notif) &&
+        frpVal('f-workorder') === cf.wo && frpVal('f-notif') === cf.notif) {
+      const ok = confirm('WO # ' + (cf.wo || '\u2014') + ' and Notification # ' + (cf.notif || '\u2014') +
+        ' are the same as in ' + (cf.num || 'the copied report') + (cf.date ? ' (' + cf.date + ')' : '') +
+        '.\n\nOK \u2014 keep the same numbers\nCancel \u2014 change them first');
+      if (!ok) { frpGo(0); return; }
+      cf.asked = true;
+    }
+  } catch (e) {}
   // The In-House page as it is now goes into this save.
   if (window._ihUnsaved) {
     try { window._inhausForm = ihSnapshot(); window._inhausData = collectInhausData(); } catch (e) {}
@@ -6115,11 +6126,27 @@ function populateFormFromReport(r) {
   snack(`Loaded: ${r.reportNum || 'report'}`);
 }
 
-function openCopyOfReport(idx) {
+function openCopyOfReport(idx, mine) {
   const all = loadSavedReports();
   const r = all[idx];
   if (!r) return;
   const copy = JSON.parse(JSON.stringify(r));
+  // Saving asks once whether the old WO # / Notification # are still right.
+  window._copyFrom = { wo: String(r.workorder || '').trim(), notif: String(r.notif || '').trim(),
+                       num: r.reportNum || '', date: r.date || '' };
+  // "Copy as mine": the job as it was, done by me today. Who, when and what
+  // was found this time start empty.
+  if (mine) {
+    const me = (typeof currentUserName === 'function' && currentUserName()) || '';
+    const full = me ? ((getTechniciansDB() || []).find(t => sameTech(String(t).split(/\s{2,}/)[0], me)) || me) : '';
+    let truck = '';
+    try { truck = recallTechTruck(full) || getDefaultTruckForTech(full) || ''; } catch (e) {}
+    copy.techs = full ? [{ name: full, truck, timeIn: '', timeOut: '', reg: true, ot: false, stat: false, lockout: false }] : [];
+    copy.truck = truck;
+    ['hours', 'remaining', 'jobStatus', 'status'].forEach(k => { copy[k] = ''; });
+    copy.lockout = false;
+    copy.inhaus = null; copy.inhausForm = null; copy.hvac = null;
+  }
 
   // Keep WO# and Notification# from original
   // Set date to TODAY (new shift)
@@ -6164,7 +6191,7 @@ function openCopyOfReport(idx) {
       const rnEl2 = document.getElementById('f-reportnum');
       if (rnEl2) { rnEl2.dataset.locked = ''; delete rnEl2.dataset.manualEntry; }
       updateReportNumber();
-      snack('📋 Copy: WO# kept, new date & report number generated');
+      snack(mine ? '\uD83D\uDCCB Copied as yours: WO# kept, new date & report number' : '📋 Copy: WO# kept, new date & report number generated');
     }, 200);
   }, 50);
 }
@@ -8137,23 +8164,35 @@ function renderPartSetButtons() {
   const c = document.getElementById('part-set-buttons');
   if (!c) return;
   const sets = getPartSets();
-  const g = ownGroups('partSets', sets);
-  ownRenderOthersToggle('ps', g);
+  const me = ownMe();
+  // Your own sets are on show; everyone else's wait behind a drawer.
+  const cb = document.getElementById('ps-show-others');
+  if (cb && cb.parentElement) cb.parentElement.style.display = 'none';
+  const hidden = ownHiddenOld('partSets');
+  const mine = [], others = {};
+  let othersN = 0;
+  (sets || []).forEach((t, i) => {
+    if (!t) return;
+    if (!me || (t.owner && sameTech(t.owner, me))) { mine.push(i); return; }
+    if (!t.owner && hidden.indexOf(t.name) >= 0) return;
+    const a = t.owner ? String(t.owner).trim() : 'Old (no author)';
+    (others[a] = others[a] || []).push(i); othersN++;
+  });
   const btn = (i, by) => { const s = sets[i]; return `
     <button class="part-set-btn" onclick="applyPartSet(${i})" title="${escapeHtml((s.parts||[]).map(p=>p.partNo).join(', '))}">
       📦 ${escapeHtml(s.name)}${by ? ' <span style="opacity:.6;font-size:10px">\u00b7 ' + escapeHtml(by) + '</span>' : ''}
     </button>
     <button class="btn-icon" onclick="deletePartSet(${i})" title="Delete" style="font-size:12px;margin-right:4px">✕</button>`; };
   const head = (t, col) => `<div style="flex-basis:100%;font-size:10px;font-weight:800;color:${col};text-transform:uppercase;letter-spacing:.5px;margin-top:4px">${escapeHtml(t)}</div>`;
-  let html = '';
-  if (g.flat) html = g.mine.map(i => btn(i)).join('');
-  else {
-    if (g.mine.length) html += g.mine.map(i => btn(i)).join('');
-    if (g.old.length) html += head('Old (no author)', '#8a5a00') + g.old.map(i => btn(i)).join('');
-    if (g.showOthers) Object.keys(g.others).sort().forEach(a => html += head(a, '#777') + g.others[a].map(i => btn(i, a.split(' ')[0])).join(''));
-    if (isSupervisor() && g.oldAll.length) html += `<div style="flex-basis:100%"><button type="button" class="btn-add" onclick="ownRemoveAllOld('partSets')" style="margin-top:4px;padding:4px 10px;font-size:11px;background:#8a5a00">\ud83e\uddf9 Remove all old (${g.oldAll.length})</button></div>`;
+  let html = mine.map(i => btn(i)).join('') || '<span style="font-size:11px;color:var(--muted)">No part sets of your own yet</span>';
+  if (othersN) {
+    const open = !!window._psOthersOpen;
+    html += `<div style="flex-basis:100%;margin-top:6px"><a onclick="window._psOthersOpen=!window._psOthersOpen;renderPartSetButtons()" style="cursor:pointer;font-size:12px;font-weight:700;color:#1a5fb4">${open ? '\u25be' : '\u25b8'} Other technicians\u2019 sets (${othersN})</a></div>`;
+    if (open) Object.keys(others).sort().forEach(a => html += head(a, a.startsWith('Old') ? '#8a5a00' : '#777') + others[a].map(i => btn(i, a.startsWith('Old') ? '' : a.split(' ')[0])).join(''));
   }
-  c.innerHTML = html || '<span style="font-size:11px;color:var(--muted)">No part sets saved yet</span>';
+  const oldAll = (sets || []).filter(t => t && !t.owner).length;
+  if (me && isSupervisor() && oldAll && window._psOthersOpen) html += `<div style="flex-basis:100%"><button type="button" class="btn-add" onclick="ownRemoveAllOld('partSets')" style="margin-top:4px;padding:4px 10px;font-size:11px;background:#8a5a00">\ud83e\uddf9 Remove all old (${oldAll})</button></div>`;
+  c.innerHTML = html;
 }
 
 function applyPartSet(idx) {
@@ -8458,7 +8497,25 @@ function denyReportEdit(r, action) {
   } catch (e) {}
 }
 
+// A missing In-House blinks on the signed-in technician's own reports only,
+// and only when the tag actually comes onto the screen.
+function srIsMine(r) {
+  const me = (typeof currentUserName === 'function') ? currentUserName() : '';
+  return !!(me && me !== 'Guest' && sameTech(reportOwner(r) || '', me));
+}
+function srBlinkWatch() {
+  // Once per report per session: the list redraws on every sync.
+  const done = window._srBlinked || (window._srBlinked = new Set());
+  const tags = [...document.querySelectorAll('.sr-tag.ih-missing.mine:not(.blink-on)')].filter(t => !done.has(t.dataset.k));
+  if (!tags.length) return;
+  if (!('IntersectionObserver' in window)) { tags.forEach(t => { t.classList.add('blink-on'); done.add(t.dataset.k); }); return; }
+  if (!window._srBlinkObs) window._srBlinkObs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('blink-on'); window._srBlinked.add(e.target.dataset.k); window._srBlinkObs.unobserve(e.target); }
+  }), { threshold: 0.9 });
+  tags.forEach(t => window._srBlinkObs.observe(t));
+}
 function renderSavedList() {
+  setTimeout(srBlinkWatch, 60);
   const stored = loadSavedReports();
   const c = document.getElementById('saved-list-container');
   if (!c) return;
@@ -8502,7 +8559,7 @@ function renderSavedList() {
             r.isDraft ? '<span style="margin-left:6px;background:#b35400;color:#fff;border-radius:3px;'
               + 'padding:1px 5px;font-size:10px;font-weight:700;letter-spacing:.4px">DRAFT</span>' : ''}${
             ihHasPrintData(r.inhaus) ? '<span class="sr-tag ih-done" title="Open its In-House page" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 In-House</span>'
-            : ihReportNeedsInhaus(r) ? '<span class="sr-tag ih-missing" title="In-House not filled in yet \u2014 tap to fill it in" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 In-House?</span>' : ''}${
+            : ihReportNeedsInhaus(r) ? '<span class="sr-tag ih-missing' + (srIsMine(r) ? ' mine' : '') + '" data-k="' + escapeHtml(r.id || r.reportNum || '') + '" title="In-House not filled in yet \u2014 tap to fill it in" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 In-House?</span>' : ''}${
             (r.hvac && hvHasData(r.hvac)) ? '<span class="sr-tag" title="Open its A/C &amp; Heat checklist" onclick="event.stopPropagation();srOpenPart(' + i + ',\'hvac\')">\u2744\ufe0f A/C</span>' : ''}</div>
           <div class="saved-meta">
             <strong>Unit ${escapeHtml(r.unit || '—')}</strong> · ${escapeHtml(r.type || '—')} · saved at ${escapeHtml(savedTime)}<br>
@@ -16258,6 +16315,7 @@ function snack(msg) {
 }
 
 function clearForm() {
+  window._copyFrom = null;
   if (!confirm('Clear all form data?')) return;
   window._formDirty = false;
   try { ownClearApplied(); } catch (e) {}
@@ -17676,18 +17734,22 @@ function frpRefresh() {
     box.id = 'fr-progress';
     view.insertBefore(box, view.firstChild);
   }
-  let done = 0;
-  const chips = FRP_ITEMS.map((it, i) => {
-    let ok = false; try { ok = !!it.ok(); } catch (e) {}
-    if (ok) done++;
-    return '<span class="frp-chip ' + (ok ? 'ok' : 'no') + '" onclick="frpGo(' + i + ')">' + (ok ? '✔ ' : '✖ ') + escapeHtml(it.k) + '</span>';
-  }).join('');
-  const all = done === FRP_ITEMS.length;
-  const html = '<div class="frp-top"><b>' + (all ? '✔ Ready to save' : 'Report progress') + '</b>' +
-    '<div class="frp-bar"><div style="width:' + Math.round(done / FRP_ITEMS.length * 100) + '%"></div></div>' +
-    '<b>' + done + ' / ' + FRP_ITEMS.length + '</b></div><div class="frp-chips">' + chips + '</div>';
-  if (box._html !== html) { box.innerHTML = html; box._html = html; }
-  box.classList.toggle('all', all);
+  const state = FRP_ITEMS.map(it => { try { return !!it.ok(); } catch (e) { return false; } });
+  const done = state.filter(Boolean).length, total = FRP_ITEMS.length;
+  // What was just filled shows green for a moment, then leaves the line.
+  const prev = box._state || state;
+  const justDone = FRP_ITEMS.filter((it, i) => state[i] && !prev[i]).map(it => it.k);
+  box._state = state;
+  const miss = FRP_ITEMS.map((it, i) => state[i] ? '' : '<a onclick="frpGo(' + i + ')">' + escapeHtml(it.k) + '</a>').filter(Boolean);
+  const html = '<div class="frp-line"><div style="width:' + Math.round(done / total * 100) + '%"></div></div><div class="frp-text">' +
+    (miss.length ? '<b>' + done + '/' + total + '</b> \u00b7 missing: ' + miss.join(', ') : '<b class="frp-ready">\u2714 Ready to save</b>') +
+    '<span class="frp-just">' + (justDone.length ? ' \u2714 ' + justDone.map(escapeHtml).join(', ') : '') + '</span></div>';
+  if (box._html !== html) {
+    box.innerHTML = html; box._html = html;
+    const j = box.querySelector('.frp-just');
+    if (j && justDone.length) setTimeout(() => { j.style.opacity = '0'; }, 900);
+  }
+  box.classList.toggle('all', !miss.length);
   frpPin();
 }
 // Kept in view while the form scrolls. CSS sticky does not work here: the
@@ -17741,57 +17803,83 @@ function uhFmtDate(d) {
 }
 function uhRender(force) {
   const unit = (dropdownRegistry['unit']?.input?.value || '').trim();
-  const key = unit + '|' + (window._editingReportId || '') + '|' + (window._uhAll ? 1 : 0) + '|' + (loadSavedReports() || []).length;
+  const key = unit + '|' + (window._editingReportId || '') + '|' + (loadSavedReports() || []).length;
   let box = document.getElementById('unit-hist');
   if (!force && box && box._key === key) return;
-  const anchor = document.getElementById('dd-unit')?.closest('.form-group');
-  if (!anchor) return;
-  if (!box) {
-    box = document.createElement('div');
-    box.id = 'unit-hist';
-    anchor.parentElement.insertBefore(box, anchor.nextSibling);
-  }
+  // Under all the Equipment fields, so Unit, Make, Model and Hour Meter keep
+  // their places.
+  const body = document.querySelector('#sec-equipment .card-body');
+  if (!body) return;
+  if (!box) { box = document.createElement('div'); box.id = 'unit-hist'; }
+  if (box.parentElement !== body) body.appendChild(box);
   box._key = key;
   const list = uhReportsFor(unit);
   if (!unit || !list.length) { box.style.display = 'none'; box.innerHTML = ''; uhHourCheck(); return; }
   box.style.display = '';
-  let collapsed = false;
-  try { collapsed = localStorage.getItem('aircon_uh_collapsed') === '1'; } catch (e) {}
-  const short = n => String(n || '').split(/\s{2,}/)[0].trim();
-  const maxH = list.reduce((m, x) => Math.max(m, uhHours(x.r)), 0);
-  const last = list[0].r;
-  const head = '<div class="uh-head" onclick="uhToggle()">🕘 <b>Unit ' + escapeHtml(unit) + ' — report history</b>' +
-    ' <span class="uh-sub">· ' + list.length + ' report' + (list.length === 1 ? '' : 's') +
-    (collapsed ? ' · last ' + escapeHtml(uhFmtDate(last.date)) + ' ' + escapeHtml(short((last.techs || [])[0]?.name)) : '') + '</span>' +
-    '<span class="uh-hide">' + (collapsed ? '▸ show' : '▾ hide') + '</span></div>';
-  if (collapsed) { box.innerHTML = head; uhHourCheck(); return; }
-  const shown = window._uhAll ? list : list.slice(0, 5);
-  const rows = shown.map(({ r, i }) => {
-    const t = (r.type || r.jobType || '') === 'HVAC' ? 'HV' : 'FS';
-    const parts = (r.parts || []).filter(p => p.partNo).slice(0, 4).map(p => (p.qty || 1) + '× ' + p.partNo).join(', ');
-    const tags = (ihHasPrintData(r.inhaus) ? '<span class="uh-tag ih">🔥 In-House</span>' : '') +
-                 ((r.hvac && hvHasData(r.hvac)) ? '<span class="uh-tag ac">❄️ A/C</span>' : '');
-    return '<div class="uh-row"><b>' + escapeHtml(uhFmtDate(r.date)) + '</b>' +
-      '<span class="uh-type ' + t.toLowerCase() + '">' + t + '</span>' +
-      '<span>' + escapeHtml(short((r.techs || [])[0]?.name)) + '</span>' +
-      '<span class="uh-c1">' + escapeHtml(String(r.c1 || '').split('\n')[0].slice(0, 70)) +
-        (parts ? '<br><small>Parts: ' + escapeHtml(parts) + '</small>' : '') + '</span>' +
-      '<span class="uh-hm">' + (uhHours(r) ? '⏱ ' + uhHours(r).toLocaleString('en-US').replace(/,/g, ' ') : '') + '</span>' +
-      '<span class="uh-act">' + tags + '<a onclick="uhOpen(' + i + ')">Open ›</a></span></div>';
-  }).join('');
-  const lastFs = list.find(x => (x.r.type || x.r.jobType) !== 'HVAC' && (x.r.parts || []).some(p => p.partNo));
-  box.innerHTML = head + '<div class="uh-list">' + rows + '</div><div class="uh-foot">' +
-    (lastFs ? '<button type="button" onclick="uhUseParts(' + lastFs.i + ')">Use parts from ' + escapeHtml(uhFmtDate(lastFs.r.date)) + '</button>' : '') +
-    (list.length > 5 ? '<a onclick="window._uhAll=!window._uhAll;uhRender(true)">' + (window._uhAll ? 'Show last 5' : 'Show all ' + list.length + ' ›') + '</a>' : '') +
-    (function () { const b = uhHmBaseline(unit, frpVal('f-date') || isoLocalDate(new Date()))[0];
-      return b ? '<span class="uh-hmnote">Hour Meter last: ' + uhHours(b).toLocaleString('en-US').replace(/,/g, ' ') + ' (' + escapeHtml(uhFmtDate(b.date)) + ')</span>' : ''; })() + '</div>';
+  const base = uhHmBaseline(unit, frpVal('f-date') || isoLocalDate(new Date()))[0];
+  box.innerHTML = '<div class="uh-head">🕘 <b>Unit ' + escapeHtml(unit) + '</b> <span class="uh-sub">· ' + list.length + ' report' + (list.length === 1 ? '' : 's') +
+    (base ? ' · Hour Meter last ' + uhHours(base).toLocaleString('en-US').replace(/,/g, ' ') + ' (' + escapeHtml(uhFmtDate(base.date)) + ')' : '') + '</span>' +
+    '<a class="uh-all" onclick="uhBig()">All history ›</a></div>' +
+    '<div class="uh-list">' + list.slice(0, 3).map(({ r, i }) => uhRowHtml(r, i)).join('') + '</div>';
   uhHourCheck();
+}
+function uhShort(n) { return String(n || '').split(/\s{2,}/)[0].trim(); }
+function uhRowHtml(r, i) {
+  const t = (r.type || r.jobType || '') === 'HVAC' ? 'HV' : 'FS';
+  const tags = (ihHasPrintData(r.inhaus) ? '<span class="uh-tag ih">🔥</span>' : '') + ((r.hvac && hvHasData(r.hvac)) ? '<span class="uh-tag ac">❄️</span>' : '');
+  return '<div class="uh-row"><b>' + escapeHtml(uhFmtDate(r.date)) + '</b><span class="uh-type ' + t.toLowerCase() + '">' + t + '</span>' +
+    '<span class="uh-c1">' + escapeHtml(uhShort((r.techs || [])[0]?.name)) + ' · ' + escapeHtml(String(r.c1 || '').split('\n')[0].slice(0, 60)) + '</span>' +
+    '<span class="uh-act">' + tags + '<a onclick="uhOpen(' + i + ')">Open</a> · <a onclick="uhCopy(' + i + ')">Copy</a></span></div>';
+}
+function uhCopy(i) {
+  document.getElementById('uh-big')?.remove();
+  if (window._formDirty && !confirm('Start a copy? What is on the form now and not saved will be replaced.')) return;
+  openCopyOfReport(i, true);
+}
+// The whole history of the unit in a large window, with search.
+function uhBig() {
+  const unit = (dropdownRegistry['unit']?.input?.value || '').trim();
+  const list = uhReportsFor(unit);
+  document.getElementById('uh-big')?.remove();
+  const el = document.createElement('div');
+  el.id = 'uh-big';
+  el.style.cssText = 'position:fixed;inset:0;z-index:10030;background:rgba(13,27,46,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+  el.onclick = e => { if (e.target === el) el.remove(); };
+  el.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:860px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.35)">' +
+    '<div style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #e3e8ef"><b style="font-size:17px;color:#1a3560">🕘 Unit ' + escapeHtml(unit) + ' — all reports (' + list.length + ')</b>' +
+    '<button onclick="document.getElementById(\'uh-big\').remove()" style="margin-left:auto;background:#eef1f5;border:1px solid #c8d0dc;border-radius:8px;padding:6px 12px;font-weight:700;color:#1a3560">✕ Close</button></div>' +
+    '<div style="padding:10px 18px"><input id="uh-q" placeholder="Search C1, C3, part, technician…" oninput="uhBigList()" style="width:100%;padding:9px 12px;border:1px solid #c8d0dc;border-radius:8px;font-size:14px"></div>' +
+    '<div id="uh-big-list" style="overflow:auto;padding:0 18px 16px"></div></div>';
+  el._list = list;
+  document.body.appendChild(el);
+  uhBigList();
+}
+function uhBigList() {
+  const el = document.getElementById('uh-big'); if (!el) return;
+  const q = (document.getElementById('uh-q')?.value || '').trim().toLowerCase();
+  const fmt = n => n.toLocaleString('en-US').replace(/,/g, ' ');
+  const items = el._list.filter(({ r }) => !q || [r.c1, r.c2, r.c3, r.reportNum, ...(r.techs || []).map(t => t.name), ...(r.parts || []).map(p => p.partNo + ' ' + (p.desc || ''))]
+    .join(' ').toLowerCase().includes(q));
+  document.getElementById('uh-big-list').innerHTML = items.length ? items.map(({ r, i }) => {
+    const parts = (r.parts || []).filter(p => p.partNo || p.desc).map(p => (p.qty || 1) + '× ' + (p.partNo || p.desc)).join(', ');
+    return '<div style="border:1px solid #d6dde8;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px">' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#1a3560">' + escapeHtml(uhFmtDate(r.date)) + '</b>' +
+      '<span class="uh-type ' + ((r.type || r.jobType) === 'HVAC' ? 'hv">HV' : 'fs">FS') + '</span>' +
+      '<span>' + escapeHtml((r.techs || []).map(t => uhShort(t.name)).filter(Boolean).join(', ')) + '</span>' +
+      (uhHours(r) ? '<span style="color:#556">⏱ ' + fmt(uhHours(r)) + '</span>' : '') +
+      '<span style="color:#8a96a8">' + escapeHtml(r.reportNum || '') + '</span>' +
+      '<span style="margin-left:auto;display:flex;gap:6px"><button onclick="uhOpen(' + i + ')" style="background:#fff;color:#1a3560;border:1px solid #1a3560;border-radius:6px;padding:5px 10px;font-weight:700">Open</button>' +
+      '<button onclick="uhCopy(' + i + ')" style="background:#1a3560;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-weight:700">📋 Copy as mine</button></span></div>' +
+      '<div style="margin-top:6px;color:#334;line-height:1.5"><b>C1</b> ' + escapeHtml(r.c1 || '') + (r.c3 ? '<br><b>C3</b> ' + escapeHtml(String(r.c3).slice(0, 300)) + (String(r.c3).length > 300 ? '…' : '') : '') +
+      (parts ? '<br><b>Parts</b> ' + escapeHtml(parts) : '') + (ihHasPrintData(r.inhaus) ? ' · 🔥 In-House' : '') + ((r.hvac && hvHasData(r.hvac)) ? ' · ❄️ A/C' : '') + '</div></div>';
+  }).join('') : '<div style="padding:20px;color:#888;text-align:center">Nothing found</div>';
 }
 function uhToggle() {
   try { localStorage.setItem('aircon_uh_collapsed', localStorage.getItem('aircon_uh_collapsed') === '1' ? '0' : '1'); } catch (e) {}
   uhRender(true);
 }
 function uhOpen(i) {
+  document.getElementById('uh-big')?.remove();
   const r = (loadSavedReports() || [])[i];
   if (!r) return;
   if (!canEditReport(r)) { previewSavedReport(i); return; }
