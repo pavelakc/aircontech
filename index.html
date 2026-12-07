@@ -17831,6 +17831,19 @@ function uhHourCheck() {
     const prev = uhReportsFor(unit).filter(x => uhHours(x.r) > v)
       .sort((a, b) => uhHours(b.r) - uhHours(a.r))[0];
     if (prev) msg = '⚠ Lower than ' + uhHours(prev.r).toLocaleString('en-US').replace(/,/g, ' ') + ' on ' + uhFmtDate(prev.r.date) + ' — check the number';
+    // Too high: a unit cannot run more hours than the clock has had since its
+    // last report (24 a day, plus one day for shift and entry slack).
+    if (!msg) {
+      const today = frpVal('f-date') || isoLocalDate(new Date());
+      const last = uhReportsFor(unit).filter(x => uhHours(x.r) > 0 && String(x.r.date || '') <= today)[0];
+      if (last) {
+        const days = Math.max(0, Math.round((new Date(today + 'T12:00') - new Date(last.r.date + 'T12:00')) / 86400000));
+        const maxOk = uhHours(last.r) + (days + 1) * 24;
+        const f = n => n.toLocaleString('en-US').replace(/,/g, ' ');
+        if (v > maxOk) msg = '⚠ Too high: ' + f(uhHours(last.r)) + ' on ' + uhFmtDate(last.r.date) +
+          ' + at most ' + f((days + 1) * 24) + ' h since = ' + f(maxOk) + ' — check the number';
+      }
+    }
   }
   if (!msg) { if (note) note.remove(); return; }
   if (!note) {
