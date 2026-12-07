@@ -1110,6 +1110,9 @@
   .pw-item{padding:8px 12px;border-top:1px solid #eef1f5;font-size:12.5px;cursor:pointer;color:#1a3560;font-weight:600}
   .pw-item:hover{background:#f3f8ff}.pw-item span{color:#8a96a8;font-size:11px;font-weight:400}
 
+  .wr-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #9aa8bb;border-radius:14px;padding:2px 10px 2px 4px;font-size:11.5px;font-weight:700;color:#4a5568;cursor:pointer;text-transform:none;letter-spacing:0}
+  .wr-chip.on{border-color:#1e7a3c;background:#e3f5e9;color:#1e7a3c}
+  .wr-box{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
   #pa-box{margin:10px 0 6px;border:1.5px solid #f3d29b;background:#fffaf0;border-radius:10px;padding:6px 12px 9px}
   .pa-row{font-size:12.5px;color:#5a4500;margin-top:5px;line-height:2}
   .pa-row b{color:#5a4500}
@@ -1518,7 +1521,7 @@
               oninput="window._c3Undo=null;c3Guard(this);autoGrow(this)"></textarea>
             <div id="c3-fit" style="font-size:11px;color:#888;margin-top:3px"></div>
           </div>
-          <div class="form-group"><label>Work Remaining</label><textarea id="f-remaining" placeholder="Any outstanding work..."></textarea></div>
+          <div class="form-group"><label style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Work Remaining <span id="wr-quick" style="display:flex;gap:6px;flex-wrap:wrap"></span></label><textarea id="f-remaining" placeholder="Any outstanding work..." oninput="wrQuickRefresh()"></textarea></div>
         </div>
         <hr class="divider">
         <label style="margin-bottom:8px;display:block">C4 — Complications<span class="req-mark">*</span> <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(select at least 2)</span></label>
@@ -7678,15 +7681,50 @@ function wrIsAutoText(v) {
   const t = String(v || '').trim().toUpperCase();
   return !!t && Object.values(WR_STATUS_TEXT).includes(t);
 }
+// Ready-made reminder lines, ticked on and off next to the label. They sit
+// under the automatic word and do not stop it following Job Status.
+var WR_QUICK = ['SHUTDOWN TEST REQUIRED WHEN READY'];
+function wrQuickLines(v) {
+  const q = WR_QUICK.map(x => x.toUpperCase());
+  const all = String(v || '').split('\n');
+  return { quick: all.filter(l => q.includes(l.trim().toUpperCase())).map(l => l.trim().toUpperCase()),
+           rest: all.filter(l => !q.includes(l.trim().toUpperCase())).join('\n').trim() };
+}
+function wrQuickRefresh() {
+  const box = document.getElementById('wr-quick'), el = document.getElementById('f-remaining');
+  if (!box || !el) return;
+  const on = wrQuickLines(el.value).quick;
+  const html = WR_QUICK.map((t, i) => {
+    const sel = on.includes(t.toUpperCase());
+    return '<button type="button" class="wr-chip' + (sel ? ' on' : '') + '" onclick="wrQuickToggle(' + i + ')" title="' + (sel ? 'Remove from' : 'Add to') + ' Work Remaining">' +
+      '<span class="wr-box">' + (sel ? '\u2714' : '') + '</span>' + escapeHtml(t.charAt(0) + t.slice(1).toLowerCase()) + '</button>';
+  }).join('');
+  if (box._html !== html) { box.innerHTML = html; box._html = html; }
+}
+function wrQuickToggle(i) {
+  const el = document.getElementById('f-remaining');
+  const t = (WR_QUICK[i] || '').toUpperCase();
+  if (!el || !t) return;
+  const { quick, rest } = wrQuickLines(el.value);
+  const next = quick.includes(t) ? quick.filter(x => x !== t) : quick.concat(t);
+  let head = rest;
+  if (!head && next.length && WR_STATUS_TEXT[jobStatus]) head = WR_STATUS_TEXT[jobStatus];
+  el.value = [head].concat(next).filter(Boolean).join('\n');
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  try { autoGrow(el); } catch (e) {}
+  wrQuickRefresh();
+}
 function wrStatusText(s) {
   const el = document.getElementById('f-remaining');
   const txt = WR_STATUS_TEXT[s];
   if (!el || !txt) return;
-  const cur = (el.value || '').trim().toUpperCase();
+  const { quick, rest } = wrQuickLines(el.value);
+  const cur = rest.toUpperCase();
   const autos = Object.values(WR_STATUS_TEXT);
   if (cur && !autos.includes(cur)) return;
   if (cur === txt) return;
-  el.value = txt;
+  el.value = [txt].concat(quick).join('\n');
   el.dispatchEvent(new Event('input', { bubbles: true }));
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
@@ -18077,7 +18115,8 @@ function frxWire() {
   document.querySelector('.content')?.addEventListener('scroll', frpPin, { passive: true });
   window.addEventListener('resize', frpPin);
   // Loading, clearing and syncing change the form without a keystroke.
-  setInterval(() => { if (window._currentView === 'fr' && !document.hidden) { try { frpRefresh(); uhRender(); paRender(); } catch (e) {} } }, 2000);
+  setInterval(() => { if (window._currentView === 'fr' && !document.hidden) { try { frpRefresh(); uhRender(); paRender(); wrQuickRefresh(); } catch (e) {} } }, 2000);
+  wrQuickRefresh();
   kick();
 }
 
