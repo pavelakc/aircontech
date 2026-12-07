@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.64</title>
+<title>AirconTech Field Reports v4.65</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -1206,7 +1206,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.64</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.65</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -14926,6 +14926,10 @@ function loginAs(role) {
 // Full history, newest first. The one-time popup shows only the entry for the
 // version being opened; the "What's new" item in the menu shows all of them.
 var WHATS_NEW = [
+  { v: '4.65', items: [
+    'Progress is a thin line with one row of what is still missing.',
+    'Unit history moved under the Equipment fields: last 3, \u201cAll history\u201d opens all reports; \u201cCopy as mine\u201d starts a new report with your name and today\u2019s date (saving asks if the WO # / Notification # stay).',
+    'Part Sets: yours on show, others behind a drawer. \uD83D\uDD25 In-House? blinks only on your own reports, when it comes into view.' ] },
   { v: '4.64', items: [
     'Works without a signal: the app opens and prints offline, connects again by itself and uploads what was saved meanwhile (the top bar shows how many reports are waiting).',
     'Start time is shared between devices: asked once per shift, and not at all when your report already has a Time In.',
@@ -19325,7 +19329,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.64';
+  const APP_VER = '4.65';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
