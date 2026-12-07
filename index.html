@@ -17783,7 +17783,8 @@ function uhRender(force) {
   box.innerHTML = head + '<div class="uh-list">' + rows + '</div><div class="uh-foot">' +
     (lastFs ? '<button type="button" onclick="uhUseParts(' + lastFs.i + ')">Use parts from ' + escapeHtml(uhFmtDate(lastFs.r.date)) + '</button>' : '') +
     (list.length > 5 ? '<a onclick="window._uhAll=!window._uhAll;uhRender(true)">' + (window._uhAll ? 'Show last 5' : 'Show all ' + list.length + ' ›') + '</a>' : '') +
-    (maxH ? '<span class="uh-hmnote">Hour Meter last: ' + maxH.toLocaleString('en-US').replace(/,/g, ' ') + '</span>' : '') + '</div>';
+    (function () { const b = uhHmBaseline(unit, frpVal('f-date') || isoLocalDate(new Date()))[0];
+      return b ? '<span class="uh-hmnote">Hour Meter last: ' + uhHours(b).toLocaleString('en-US').replace(/,/g, ' ') + ' (' + escapeHtml(uhFmtDate(b.date)) + ')</span>' : ''; })() + '</div>';
   uhHourCheck();
 }
 function uhToggle() {
@@ -17820,6 +17821,26 @@ function uhUseParts(i) {
   snack('✔ ' + parts.length + ' part(s) added');
 }
 // Hour Meter lower than on an earlier report of the same unit: probably a typo.
+// Which earlier readings to compare with. From the newest report back, the
+// readings that fit each other (not higher, and not further apart than the
+// clock allows) form a chain. Two or more readings that agree like that are taken
+// as right even if older ones disagree - a new engine or meter needs no tick,
+// the third report after it is quiet. A single reading that fits nothing is
+// set aside and the readings before it are used.
+function uhHmFits(older, newer) {
+  const ho = uhHours(older), hn = uhHours(newer);
+  const days = Math.max(0, Math.round((new Date(newer.date + 'T12:00') - new Date(older.date + 'T12:00')) / 86400000));
+  return ho <= hn && hn <= ho + (days + 1) * 24;
+}
+function uhHmBaseline(unit, today) {
+  const list = uhReportsFor(unit).map(x => x.r).filter(r => uhHours(r) > 0 && r.date && String(r.date) <= today);
+  // A chain from one reading back: older readings that fit join it, ones that
+  // do not (a typo, or the old engine) are stepped over.
+  const seg = from => { const out = []; for (let i = from; i < list.length; i++) { if (!out.length || uhHmFits(list[i], out[out.length - 1])) out.push(list[i]); } return out; };
+  const first = seg(0);
+  if (first.length >= 2 || list.length <= 1) return first;
+  return seg(1);
+}
 function uhHourCheck() {
   const el = document.getElementById('f-hours');
   if (!el) return;
@@ -17828,21 +17849,19 @@ function uhHourCheck() {
   const v = parseInt(String(el.value || '').replace(/\D/g, ''), 10);
   let msg = '';
   if (unit && !isNaN(v) && v > 0) {
-    const prev = uhReportsFor(unit).filter(x => uhHours(x.r) > v)
-      .sort((a, b) => uhHours(b.r) - uhHours(a.r))[0];
-    if (prev) msg = '⚠ Lower than ' + uhHours(prev.r).toLocaleString('en-US').replace(/,/g, ' ') + ' on ' + uhFmtDate(prev.r.date) + ' — check the number';
+    const today = frpVal('f-date') || isoLocalDate(new Date());
+    const base = uhHmBaseline(unit, today);
+    const f = n => n.toLocaleString('en-US').replace(/,/g, ' ');
+    const prev = base.filter(r => uhHours(r) > v).sort((a, b) => uhHours(b) - uhHours(a))[0];
+    if (prev) msg = '⚠ Lower than ' + f(uhHours(prev)) + ' on ' + uhFmtDate(prev.date) + ' — check the number';
     // Too high: a unit cannot run more hours than the clock has had since its
     // last report (24 a day, plus one day for shift and entry slack).
-    if (!msg) {
-      const today = frpVal('f-date') || isoLocalDate(new Date());
-      const last = uhReportsFor(unit).filter(x => uhHours(x.r) > 0 && String(x.r.date || '') <= today)[0];
-      if (last) {
-        const days = Math.max(0, Math.round((new Date(today + 'T12:00') - new Date(last.r.date + 'T12:00')) / 86400000));
-        const maxOk = uhHours(last.r) + (days + 1) * 24;
-        const f = n => n.toLocaleString('en-US').replace(/,/g, ' ');
-        if (v > maxOk) msg = '⚠ Too high: ' + f(uhHours(last.r)) + ' on ' + uhFmtDate(last.r.date) +
-          ' + at most ' + f((days + 1) * 24) + ' h since = ' + f(maxOk) + ' — check the number';
-      }
+    const last = base[0];
+    if (!msg && last) {
+      const days = Math.max(0, Math.round((new Date(today + 'T12:00') - new Date(last.date + 'T12:00')) / 86400000));
+      const maxOk = uhHours(last) + (days + 1) * 24;
+      if (v > maxOk) msg = '⚠ Too high: ' + f(uhHours(last)) + ' on ' + uhFmtDate(last.date) +
+        ' + at most ' + f((days + 1) * 24) + ' h since = ' + f(maxOk) + ' — check the number';
     }
   }
   if (!msg) { if (note) note.remove(); return; }
