@@ -20,7 +20,7 @@
   
   
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AirconTech Field Reports v4.63</title>
+<title>AirconTech Field Reports v4.64</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap');
 
@@ -725,7 +725,7 @@
       max-width: 400px !important;
     }
 
-    /* Inhaus tables: scroll */
+    /* In-House tables: scroll */
     .card-body table { font-size: 11px !important; }
     .card-body table td, .card-body table th { padding: 4px 6px !important; }
 
@@ -906,8 +906,8 @@
   #tc-rows th { font-weight: 700 !important; font-size: 15px !important; }
   .tc-summary { font-weight: 700 !important; }
 
-  /* Inhaus bold font */
-  /* Inhaus Report — clean readable screen view */
+  /* In-House bold font */
+  /* In-House Report — clean readable screen view */
   #view-inhaus {
     max-width: 100% !important;
     padding: 0 !important;
@@ -1067,7 +1067,8 @@
   #tc-ih-warn a { color:#1a3560; }
   .sr-tag { cursor:pointer; }
   .sr-tag.ih-done { background:#fff1e6; color:#b34700; border-color:#f0a070; }
-  .sr-tag.ih-missing { background:#1a5fb4; color:#fff; border-color:#1a5fb4; filter:hue-rotate(0deg); }
+  @keyframes ihTagBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.15;transform:scale(1.1)}}
+  .sr-tag.ih-missing { animation:ihTagBlink .55s ease-in-out 5; background:#1a5fb4; color:#fff; border-color:#1a5fb4; filter:hue-rotate(0deg); }
   .sr-tag { margin-left:6px; background:#eef3fb; color:#1a3560; border:1px solid #9fb3d1; border-radius:3px;
             padding:0 5px; font-size:10px; font-weight:700; white-space:nowrap; }
   /* HVAC checklist */
@@ -1170,7 +1171,7 @@
     <div id="sync-dot-bar" style="width:9px;height:9px;border-radius:50%;
       background:#e74c3c;flex-shrink:0;transition:background .4s"></div>
     <span id="app-ver-badge" onclick="event.stopPropagation(); showWhatsNewHistory()" title="What's new in each version"
-      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.63</span>
+      style="font-size:10px;color:rgba(255,255,255,.55);padding:4px 8px;cursor:pointer;text-decoration:underline dotted">v4.64</span>
     <span id="sync-label" style="color:rgba(255,255,255,.85);font-size:11px;
       font-weight:600;white-space:nowrap">Offline</span>
     <span id="sync-count" style="color:rgba(255,255,255,.5);font-size:10px;margin-left:2px"></span>
@@ -1208,7 +1209,7 @@
       <div class="sidebar-item" id="nav-saved" onclick="switchView('saved')"><span class="icon">💾</span>Saved Reports</div>
       <div class="sidebar-item" id="nav-tc" onclick="switchView('tc')"><span class="icon">⏱</span>Time Card</div>
       <div class="sidebar-item" id="nav-db" onclick="switchView('db')"><span class="icon">🗄</span>Database</div>
-      <div class="sidebar-item" id="nav-inhaus" onclick="ihNavClick()"><span class="icon">🔥</span><span>Inhaus Report<small id="nav-inhaus-num" class="nav-sub"></small></span></div>
+      <div class="sidebar-item" id="nav-inhaus" onclick="ihNavClick()"><span class="icon">🔥</span><span>In-House Report<small id="nav-inhaus-num" class="nav-sub"></small></span></div>
       <div class="sidebar-item" id="nav-hvac" style="display:none" onclick="switchView('hvac')"><span class="icon">❄️</span>HVAC Checklist</div>
       <!-- FLRA hidden on request. Nothing was deleted: the whole section, its
            data and its print layout are intact. Remove style="display:none"
@@ -1802,7 +1803,7 @@
       style="background:#fff;color:#1a3560;border:1.5px solid #1a3560"
       title="Fill this page from this unit's last visit. Sizes and stamp dates are copied; pressures, hydro dates and seals are not."
       >↩ Prefill from history</button>
-    <button class="btn-add ih-print-big" onclick="printInhausReport()">🖨 Print Inhaus Report</button>
+    <button class="btn-add ih-print-big" onclick="printInhausReport()">🖨 Print In-House Report</button>
     <div id="ih-status" style="font-size:11px;color:#888;white-space:nowrap">Not saved yet — saves with the field report (💾)</div>
   </div>
 </div>
@@ -1820,7 +1821,7 @@
             <div class="form-group">
               <label>Unit #</label>
               <input type="text" id="ih-unit" placeholder="Auto-filled" readonly class="auto-field" style="cursor:not-allowed"
-                onclick="snack('\u2139 Unit comes from the field report. For another unit, go back to that unit\u2019s field report and open Inhaus from there.')">
+                onclick="snack('\u2139 Unit comes from the field report. For another unit, go back to that unit\u2019s field report and open In-House from there.')">
             </div>
           </div>
           <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr;margin-top:12px">
@@ -2070,7 +2071,7 @@
            from a saved report - so the button only repeated what had already
            happened. The function itself stays and those callers keep it. -->
       <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap">
-        <button class="btn-add ih-print-big wide" onclick="printInhausReport()">🖨 Print Inhaus Report</button>
+        <button class="btn-add ih-print-big wide" onclick="printInhausReport()">🖨 Print In-House Report</button>
       </div>
     </div>
 
@@ -2357,9 +2358,9 @@
       </div>
     </div>
 
-    <!-- Inhaus items coming due -->
+    <!-- In-House items coming due -->
     <div class="card">
-      <div class="card-header">🔥 Inhaus — coming due <span id="sup-ih-count" style="font-weight:400;opacity:.8"></span></div>
+      <div class="card-header">🔥 In-House — coming due <span id="sup-ih-count" style="font-weight:400;opacity:.8"></span></div>
       <div class="card-body">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
           <input type="text" id="sup-ih-search" placeholder="🔍 Unit or item…" oninput="supRenderInhausDue()"
@@ -2367,12 +2368,12 @@
           <label style="font-size:13px">Due within
             <select id="sup-ih-months" onchange="supRenderInhausDue()" style="padding:6px;border:1px solid var(--border);border-radius:5px">
               <option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></label>
-          <span style="font-size:12px;color:#6b7a8c">From each unit's latest Inhaus page · tanks 12-year hydro · PADs 5 years</span>
+          <span style="font-size:12px;color:#6b7a8c">From each unit's latest In-House page · tanks 12-year hydro · PADs 5 years</span>
         </div>
         <div style="overflow:auto;max-height:360px">
         <table style="width:100%;border-collapse:collapse;font-size:13px">
           <thead><tr style="background:#1a3560;color:#fff"><th style="padding:7px 8px;text-align:left">Unit</th><th style="padding:7px 8px;text-align:left">Item</th>
-            <th style="padding:7px 8px;text-align:left">Due</th><th style="padding:7px 8px;text-align:left">Status</th><th style="padding:7px 8px;text-align:left">Last Inhaus</th></tr></thead>
+            <th style="padding:7px 8px;text-align:left">Due</th><th style="padding:7px 8px;text-align:left">Status</th><th style="padding:7px 8px;text-align:left">Last In-House</th></tr></thead>
           <tbody id="sup-ih-body"></tbody>
         </table></div>
       </div>
@@ -2763,6 +2764,14 @@ function rebuildDropdownsAfterDBSave(type) {
     if (all || type === 'partSets')  { try { renderPartSetButtons(); } catch (e) {} }
     if (all || type === 'contacts')  { try { contactRefreshItems(); } catch (e) {} }
     if (all || type === 'webasto' || type === 'hvacLoc') { try { hvRefreshLists(); } catch (e) {} }
+    if (all || type === 'tcStarts') {
+      try {
+        tcStartRefreshUI();
+        // Answered on another device meanwhile: the question goes away.
+        if (document.getElementById('tc-start-ask') && currentUser &&
+            tcStoredStart(currentUser.name, getEffectiveReportDate())) document.getElementById('tc-start-ask').remove();
+      } catch (e) {}
+    }
   } catch (e) { console.warn('rebuildDropdownsAfterDBSave:', e); }
 }
 
@@ -2922,7 +2931,7 @@ function unitFilterClick(unit) {
   if (typeof superRender === 'function') superRender();
 }
 
-// ── Inhaus ────────────────────────────────────────────────────────
+// ── In-House ────────────────────────────────────────────────────────
 function ihLoadFromData(r) {
   if (!r) return;
   const set = (id, v) => {
@@ -2935,7 +2944,7 @@ function ihLoadFromData(r) {
     set('ih-comments', r.comments);
     if (r.systemType) {
       // 'ih-manual' does not exist; the checkbox is 'ih-manual-sys', so the
-      // Manual box was silently dropped every time an Inhaus was reloaded.
+      // Manual box was silently dropped every time an In-House was reloaded.
       const map = { scn:'ih-scn', s210:'ih-210', s3ir:'ih-3ir', qir:'ih-qir', manual:'ih-manual-sys' };
       Object.keys(map).forEach(k => {
         const el = document.getElementById(map[k]);
@@ -3211,7 +3220,7 @@ var HYDRO_INTERVALS = {
   hose:    { base: 60,  star: null }, // 5y
 };
 
-// ── Inhaus tank/row counters ──────────────────────────────────────
+// ── In-House tank/row counters ──────────────────────────────────────
 (function() {
   function wireScrollBtns() {
     const topBtn = document.getElementById('scroll-top-btn');
@@ -3735,6 +3744,7 @@ const DB_KEYS = {
   contacts: 'aircon_db_contacts_v1',
   webasto: 'aircon_db_webasto_v1',
   hvacLoc: 'aircon_db_hvacloc_v1',
+  tcStarts: 'aircon_db_tcstarts_v1',
   equipmentSeedVer: 'aircon_db_equip_seed_ver',
 };
 
@@ -4465,6 +4475,14 @@ function setSyncStatus(s, detail) {
       syncing:    '↑ Syncing…',
     };
     label.textContent = detail || msgs[s] || s;
+    // Offline: how much is still only on this device.
+    if (s === 'offline') {
+      try {
+        const seen = getCloudSeen();
+        const n = (loadSavedReports() || []).filter(r => r && r.reportNum && !isInCloud(r, seen)).length;
+        label.textContent = '\u26a0 Offline' + (n ? ' \u2014 ' + n + ' report' + (n === 1 ? '' : 's') + ' waiting to upload' : '');
+      } catch (e) {}
+    }
     label.style.color = s === 'offline' ? '#c0392b' : s === 'online' ? '#27ae60' : '#555';
   }
   if (syncBtn) syncBtn.style.display = s === 'online' || s === 'syncing' ? 'inline-block' : 'inline-block';
@@ -4473,6 +4491,37 @@ function setSyncStatus(s, detail) {
     lastEl.textContent = 'Last sync: ' + now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
   }
   window._lastSyncStatus = s;
+  window._lastSyncStatusAt = Date.now();
+}
+
+// Back online after starting without a signal: connect again by itself and
+// send what was saved meanwhile. Checked when the network returns and once a
+// minute while offline; no reload needed.
+function sbReconnectTick() {
+  const st = window._lastSyncStatus;
+  if (st === 'online') return;
+  // A connect or upload that never finished counts as offline after 2 min.
+  if ((st === 'syncing' || st === 'connecting') && Date.now() - (window._lastSyncStatusAt || 0) < 120000) return;
+  if (navigator.onLine === false) return;
+  if (typeof supabase === 'undefined') {
+    if (document.getElementById('sb-lib-retry')) return;
+    const sc = document.createElement('script');
+    sc.id = 'sb-lib-retry';
+    sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    sc.onload = () => { try { initSupabase(); } catch (e) {} };
+    sc.onerror = () => sc.remove();
+    document.head.appendChild(sc);
+    return;
+  }
+  try { initSupabase(); } catch (e) {}
+}
+window.addEventListener('online', () => setTimeout(sbReconnectTick, 1500));
+window.addEventListener('offline', () => { try { setSyncStatus('offline'); } catch (e) {} });
+setInterval(sbReconnectTick, 60000);
+
+// Offline copy of the app (sw.js next to the page).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw:', e)); });
 }
 
 function initSupabase() {
@@ -5085,7 +5134,7 @@ function saveSavedReports(arr) {
 
 // ---- storage guard --------------------------------------------------------
 // Browsers give a page about 5 MB of local storage. One report with its
-// Inhaus page is about 8 KB, so the limit arrives after roughly 600 reports -
+// In-House page is about 8 KB, so the limit arrives after roughly 600 reports -
 // sooner on some iPads - and the save that hits it fails. The budget below is
 // an estimate used only for the early warning; the real limit is whatever the
 // browser refuses, and that refusal is handled honestly further down.
@@ -5320,11 +5369,11 @@ function startNewReport() {
   snack('✔ New report — fill in details');
 }
 
-// The Inhaus page is part of the field report, so Save always saves the whole
-// report - from any page. There used to be a branch that, on the Inhaus page,
-// wrote the Inhaus into an old separate store instead of into the report. It
+// The In-House page is part of the field report, so Save always saves the whole
+// report - from any page. There used to be a branch that, on the In-House page,
+// wrote the In-House into an old separate store instead of into the report. It
 // only stayed harmless because the "current page" it tested was never set.
-// saveCurrentReport() reads the Inhaus page itself before writing.
+// saveCurrentReport() reads the In-House page itself before writing.
 function smartSave() {
   saveCurrentReport();
 }
@@ -5420,14 +5469,14 @@ function findReportIndexById(all, id) {
 }
 
 function saveCurrentReport() {
-  // The Inhaus page as it is now goes into this save.
+  // The In-House page as it is now goes into this save.
   if (window._ihUnsaved) {
     try { window._inhausForm = ihSnapshot(); window._inhausData = collectInhausData(); } catch (e) {}
     setTimeout(() => { try { ihAutoSave(); } catch (e) {} }, 500);
   }
   try { ownClearApplied(); } catch (e) {}
   try {
-  // Capture whatever is on the Inhaus page right now, even if the technician
+  // Capture whatever is on the In-House page right now, even if the technician
   // never switched to it after the last edit.
   try { if (document.getElementById('ih-frnum')) { window._inhausForm = ihSnapshot(); window._inhausData = collectInhausData(); } } catch (e) {}
   try {
@@ -5658,7 +5707,7 @@ function collectData() {
     c4:            c4arr,
     complications: c4arr,
     remaining:     v('f-remaining'),
-    // Inhaus is a page of this report, not a separate document.
+    // In-House is a page of this report, not a separate document.
     inhaus:        (typeof window._inhausData !== 'undefined' ? window._inhausData : null),
     inhausForm:    (typeof window._inhausForm !== 'undefined' ? window._inhausForm : null),
     hvac:          (window._hvacData ? JSON.parse(JSON.stringify(window._hvacData)) : null),
@@ -6687,7 +6736,7 @@ function renderFSEditor() {
       '<span style="font-weight:700;font-size:12px;color:#1a3560">UNIT CONFIGURATION</span>' +
       '<button type="button" onclick="fsImportFromInhaus()" style="margin-left:auto;background:#fff;' +
       'color:#1a3560;border:1.5px solid #1a3560;border-radius:5px;padding:5px 11px;cursor:pointer;' +
-      'font-size:11px;font-weight:700">⬇ From Inhaus</button></div>' +
+      'font-size:11px;font-weight:700">⬇ From In-House</button></div>' +
     tankBlock('dry', FS_DRY_TANKS) +
     tankBlock('liquid', FS_LIQUID_TANKS) +
     // Detectors are a yes/no question here. The underlying value stays a count
@@ -6723,17 +6772,17 @@ function renderFSEditor() {
     'Tank sizes are not in the ML Trucks sheet and are filled in here.</div>';
 }
 
-// The Inhaus report already records tank sizes, detector types and hydro
+// The In-House report already records tank sizes, detector types and hydro
 // dates for the unit, so the configuration does not have to be typed twice.
 // Only fills what is empty - an entry made by hand is never replaced.
 function fsImportFromInhaus() {
   const unit = window._fsEditUnit;
   const all = (typeof getInhausReports === 'function') ? getInhausReports() : [];
   const rep = all.find(r => (r.unit || '').trim() === unit);
-  if (!rep) { snack('\u26a0 No Inhaus report found for ' + unit); return; }
+  if (!rep) { snack('\u26a0 No In-House report found for ' + unit); return; }
   const fs = window._fsEdit;
   let n = 0;
-  // The Inhaus form and the system model use different vocabularies: Inhaus
+  // The In-House form and the system model use different vocabularies: In-House
   // dry sizes read "8.5 lb - A-101-10" and its LVS list is in gallons and
   // includes values (1.5, 2.5, 20, 55 gal) that are not LVS tank designations
   // at all. Anything that does not map to a known tank is skipped rather than
@@ -6771,8 +6820,8 @@ function fsImportFromInhaus() {
   if (!fs.ir  && st.s3ir) fs.ir  = 3;
   if (!fs.qir && st.qir)  fs.qir = 1;
   renderFSEditor();
-  snack(n ? '\u2714 Imported ' + n + ' tank entry(ies) from Inhaus'
-          : 'Inhaus report found, but nothing mapped to a known tank size');
+  snack(n ? '\u2714 Imported ' + n + ' tank entry(ies) from In-House'
+          : 'In-House report found, but nothing mapped to a known tank size');
 }
 
 function fsAddTank(kind) {
@@ -8395,8 +8444,8 @@ function renderSavedList() {
           <div class="saved-num" style="${r.isDraft ? 'color:#b35400' : ''}">${escapeHtml(r.reportNum || '—')}${
             r.isDraft ? '<span style="margin-left:6px;background:#b35400;color:#fff;border-radius:3px;'
               + 'padding:1px 5px;font-size:10px;font-weight:700;letter-spacing:.4px">DRAFT</span>' : ''}${
-            ihHasPrintData(r.inhaus) ? '<span class="sr-tag ih-done" title="Open its Inhaus page" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 Inhaus</span>'
-            : ihReportNeedsInhaus(r) ? '<span class="sr-tag ih-missing" title="Inhaus not filled in yet \u2014 tap to fill it in" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 Inhaus?</span>' : ''}${
+            ihHasPrintData(r.inhaus) ? '<span class="sr-tag ih-done" title="Open its In-House page" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 In-House</span>'
+            : ihReportNeedsInhaus(r) ? '<span class="sr-tag ih-missing" title="In-House not filled in yet \u2014 tap to fill it in" onclick="event.stopPropagation();srOpenPart(' + i + ',\'inhaus\')">\uD83D\uDD25 In-House?</span>' : ''}${
             (r.hvac && hvHasData(r.hvac)) ? '<span class="sr-tag" title="Open its A/C &amp; Heat checklist" onclick="event.stopPropagation();srOpenPart(' + i + ',\'hvac\')">\u2744\ufe0f A/C</span>' : ''}</div>
           <div class="saved-meta">
             <strong>Unit ${escapeHtml(r.unit || '—')}</strong> · ${escapeHtml(r.type || '—')} · saved at ${escapeHtml(savedTime)}<br>
@@ -8410,7 +8459,7 @@ function renderSavedList() {
             <button onclick="loadReportIntoForm(${i})">📝 Edit</button>
             <button onclick="openCopyOfReport(${i})" title="Open as new copy">📋 Copy</button>
             <button class="btn-danger" onclick="deleteSavedReport(${i})">✕</button>` : `
-            <button onclick="srPrintReport(${i})" title="Print this report with its Inhaus / A/C pages">🖨 Print</button>
+            <button onclick="srPrintReport(${i})" title="Print this report with its In-House / A/C pages">🖨 Print</button>
             <button onclick="openCopyOfReport(${i})" title="Open as new copy">📋 Copy</button>
             <span title="Only ${escapeHtml(reportOwner(r))} or a supervisor can change this report"
               style="font-size:11px;color:#8a6d00;background:#fff8e1;border:1px solid #e8d49a;
@@ -8491,8 +8540,17 @@ var TC_START_PRESETS = [['06:20', '☀️ 6:20'], ['07:30', '☀️ 7:30'],
                         ['18:20', '🌙 18:20'], ['19:30', '🌙 19:30']];
 var tcViewSlot = 1;
 
+// Kept in the shared lists (cloud), so one answer counts on every device.
+// The old per-device map is still read for times chosen before.
 function tcStartMap() {
-  try { return JSON.parse(localStorage.getItem(TC_START_KEY) || '{}') || {}; } catch (e) { return {}; }
+  let m = {};
+  try { m = JSON.parse(localStorage.getItem(TC_START_KEY) || '{}') || {}; } catch (e) {}
+  try {
+    (JSON.parse(localStorage.getItem(DB_KEYS.tcStarts) || '[]') || []).forEach(it => {
+      if (it && it.name && it.t) m[it.name] = it.t;
+    });
+  } catch (e) {}
+  return m;
 }
 function tcStartKey(date, name) {
   return (date || '') + '|' + String(name || '').split(/\s{2,}/)[0].trim().toLowerCase();
@@ -8511,6 +8569,17 @@ function tcStoreStart(name, date, t) {
   const cut = addDaysLocal(isoLocalDate(new Date()), -45);
   Object.keys(m).forEach(k => { if (k.split('|')[0] < cut) delete m[k]; });
   try { localStorage.setItem(TC_START_KEY, JSON.stringify(m)); } catch (e) {}
+  // and the shared copy
+  try {
+    const key = tcStartKey(date, name);
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(DB_KEYS.tcStarts) || '[]') || []; } catch (e) {}
+    list = list.filter(it => it && it.name !== key && String(it.name).split('|')[0] >= cut);
+    if (t) list.push({ name: key, t });
+    localStorage.setItem(DB_KEYS.tcStarts, JSON.stringify(list));
+    dbTouch('tcStarts', key, !t);
+    dbSyncSchedule();
+  } catch (e) { console.warn('tc start sync:', e); }
 }
 function tcMin(t) {
   if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return null;
@@ -8659,6 +8728,19 @@ function tcAskStartOnLogin() {
   let date = '';
   try { date = getEffectiveReportDate(); } catch (e) { date = isoLocalDate(new Date()); }
   if (!name || !date || tcStoredStart(name, date)) return;
+  // Already in a report of this shift: the earliest Time In is the start.
+  try {
+    const short = name.split(/\s{2,}/)[0].trim();
+    let first = '';
+    (loadSavedReports() || []).filter(r => r.date === date).forEach(r => (r.techs || []).forEach(t => {
+      const tn = String(t.name || '').split(/\s{2,}/)[0].trim();
+      if (!t.timeIn || !tn || !sameTech(tn, short)) return;
+      const night = String(r.shift || '').endsWith('N');
+      const k = v => { const [h, mi] = v.split(':').map(Number); return (night && h < 12 ? 24 + h : h) * 60 + (mi || 0); };
+      if (!first || k(t.timeIn) < k(first)) first = t.timeIn;
+    }));
+    if (first) { tcStoreStart(name, date, first); try { tcStartRefreshUI(); } catch (e) {} return; }
+  } catch (e) {}
   if (document.getElementById('tc-start-ask')) return;
   const night = currentUser.shiftType === 'night' ||
     (!currentUser.shiftType && (new Date().getHours() >= 17 || new Date().getHours() < 5));
@@ -8848,20 +8930,10 @@ function tcMoveReportHere(idx) {
 function rebuildTimeCard() {
   try { tcApplySlot1Stored(); } catch (e) {}
   setTimeout(() => { try { tcStartRefreshUI(); } catch (e) {} }, 0);
-  // Auto-fill truck from first matching report
+  // Each technician's truck from their own line in this shift's reports.
   setTimeout(function() {
-    const sel = document.getElementById('tc-truck-manual');
-    if (sel && !sel.value) {
-      const reports = typeof loadSavedReports === 'function' ? loadSavedReports() : [];
-      const techDD = dropdownRegistry['tc-tech'];
-      const techName = techDD?.input?.value || '';
-      const dateStr = document.getElementById('tc-date-start')?.value || '';
-      const match = reports.find(r => r.date === dateStr &&
-        (r.techs||[]).some(t => (t.name||'').split(/  +/)[0].trim() === techName.split(/  +/)[0].trim()) &&
-        r.truck);
-      if (match && match.truck) { sel.value = match.truck || ''; }
-    }
-  }, 200);
+    try { tcAllSlotNumbers().forEach(n => { const nm = tcSlotName(n); if (nm) tcApplyTechTruck(nm, tcSlotIds(n).truck); }); } catch (e) {}
+  }, 250);
   const techDD = dropdownRegistry['tc-tech'];
   const techName = techDD ? (techDD.selected && techDD.selected._custom ? techDD.selected.value :
                               (typeof techDD.selected === 'string' ? techDD.selected :
@@ -9185,17 +9257,17 @@ var HELP_BY_TEXT = [
   [/^💾\s*Saved Reports$/, 'Reports on this device (last 30 days). Older ones are in the Archive there.'],
   [/^⏱\s*Time Card$/, 'Hours per report for each technician; prints the time card.'],
   [/^🗄\s*Database$/, 'Parts, technicians, trucks and units — the lists everyone shares.'],
-  [/^🔥\s*Inhaus Report$/, 'Cylinder and hose inspection sheet for the unit in this report.'],
+  [/^🔥\s*In-House Report$/, 'Cylinder and hose inspection sheet for the unit in this report.'],
   [/^⚠️\s*FLRA$/, 'Field level risk assessment card.'],
   [/^📊\s*Supervisor$/, 'Reports, hours and parts across all technicians.'],
   [/^(📋\s*Header Info|🚜\s*Equipment|🔧\s*Parts Used|📝\s*Work|👷\s*Technicians|✅\s*Status)$/, 'Jump to this section of the report.'],
-  [/^💾\s*Save Report$/, 'Saves the whole report, with its Inhaus, on this device and to the cloud.'],
+  [/^💾\s*Save Report$/, 'Saves the whole report, with its In-House, on this device and to the cloud.'],
   [/^🗑\s*Clear Form$/, 'Empties the form for a new report. Saved reports are not touched.'],
   [/^📤\s*Export Data$/, 'Downloads all reports and lists as a backup file.'],
   [/^📥\s*Import Data$/, 'Loads a backup file made with Export Data.'],
   [/^📊\s*Excel$/, 'Downloads this report as an Excel file.'],
   [/^✚\s*New$/, 'Starts a new report.'],
-  [/^💾\s*Save/, 'Saves the whole report, with its Inhaus.'],
+  [/^💾\s*Save/, 'Saves the whole report, with its In-House.'],
   [/^👁$/, 'Preview of the printed report (PDF).'],
   [/^🖨\s*Print/, 'Prints the report as a PDF.'],
   [/^🔥\s*System$/, 'Fire suppression system set up for this unit.'],
@@ -9220,7 +9292,7 @@ var HELP_BY_TEXT = [
   [/^＋\s*Add Tank$/, 'Adds a tank to this section.'],
   [/^＋\s*Add (LT30 )?Row$/, 'Adds a cylinder row to this section.'],
   [/^＋\s*Add Inspector$/, 'Adds an inspector line.'],
-  [/^🖨\s*Print Inhaus Report$/, 'Prints the Inhaus sheet.'],
+  [/^🖨\s*Print In-House Report$/, 'Prints the In-House sheet.'],
   [/^📦\s*Archive/, 'Reports older than 30 days, kept in the cloud. Opens on demand.'],
   [/^Load$/, 'Opens this saved report in the form.'],
   [/^✨\s*What's new$/, 'Every app update, newest first.'],
@@ -9690,6 +9762,7 @@ function tcWireTruckMemory(truckId, techId) {
     const name = (dropdownRegistry[techId] && dropdownRegistry[techId].input &&
                   dropdownRegistry[techId].input.value) ||
                  (document.getElementById(techId) || {}).value || '';
+    el._tcHandFor = el.value.trim() ? name : '';
     rememberTechTruck(name, el.value.trim());
   });
 }
@@ -9796,9 +9869,31 @@ function recallTechTruck(name) {
 }
 
 // Fills the truck box for whichever technician slot just changed.
+// The truck a technician drove this shift, from their own line in the
+// shift's reports (the report-wide truck only for the lead technician).
+function tcTruckFromReports(name) {
+  const short = String(name || '').split(/\s{2,}/)[0].trim();
+  if (!short) return '';
+  const frs = (timeCardRows || []).map(r => (r.fr || '').trim()).filter(Boolean);
+  const all = (typeof loadSavedReports === 'function' ? loadSavedReports() : []) || [];
+  let hit = '';
+  all.filter(r => frs.includes((r.reportNum || '').trim())).forEach(r => {
+    (r.techs || []).forEach((t, i) => {
+      if (hit) return;
+      const tn = String(t.name || '').split(/\s{2,}/)[0].trim();
+      if (!tn || !sameTech(tn, short)) return;
+      hit = String(t.truck || (i === 0 ? r.truck : '') || '').trim();
+    });
+  });
+  return hit;
+}
 function tcApplyTechTruck(name, truckElId) {
   const el = document.getElementById(truckElId);
   if (!el || !name) return;
+  // Typed in the Time Card for this technician: kept.
+  if (el._tcHandFor && el._tcHandFor === name && el.value) return;
+  const fromRep = tcTruckFromReports(name);
+  if (fromRep) { el.value = fromRep; return; }
   const remembered = recallTechTruck(name);
   const fallback = (typeof getDefaultTruckForTech === 'function') ? getDefaultTruckForTech(name) : '';
   const val = remembered || fallback;
@@ -11076,10 +11171,10 @@ async function printAllShiftReports() {
         const src = await PDFLib.PDFDocument.load(await blob.arrayBuffer());
         const pages = await merged.copyPages(src, src.getPageIndices());
         pages.forEach(pg => merged.addPage(pg));
-        // Its Inhaus page follows it.
+        // Its In-House page follows it.
         if (ihHasPrintData(r.inhaus)) {
           try { await _drawInhausPage(merged, Object.assign({}, r.inhaus, { frNum: r.reportNum || r.inhaus.frNum, unit: r.unit || r.inhaus.unit })); }
-          catch (e2) { console.warn('Inhaus page in package:', r.reportNum, e2); }
+          catch (e2) { console.warn('In-House page in package:', r.reportNum, e2); }
         }
       } catch (e) {
         // Losing every field report because one of them failed is worse than
@@ -11147,8 +11242,8 @@ async function printAllShiftReports() {
 }
 
 
-// ── Inhaus as a PDF ─────────────────────────────────────────────────────
-// The Inhaus page used to be printed by the browser from a web page, so its
+// ── In-House as a PDF ─────────────────────────────────────────────────────
+// The In-House page used to be printed by the browser from a web page, so its
 // size depended on the device, Safari printed its address on it, and on some
 // iPads the print dialog never opened. Drawn as a PDF, it prints the same way
 // as the field reports: one landscape Letter sheet (more if very long), through
@@ -11338,9 +11433,9 @@ async function printInhausReportPdf() {
   try {
     win = window.open('', '_blank', 'width=1100,height=800,scrollbars=yes');
     if (win) {
-      win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Inhaus</title></head>' +
+      win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>In-House</title></head>' +
         '<body style="font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;' +
-        'height:100vh;margin:0;color:#1a3560"><div style="text-align:center">Preparing Inhaus…<br>' +
+        'height:100vh;margin:0;color:#1a3560"><div style="text-align:center">Preparing In-House…<br>' +
         '<button onclick="window.close();setTimeout(function(){history.back()},150)" style="margin-top:22px;background:#1a3560;' +
         'color:#fff;border:none;border-radius:8px;padding:12px 26px;font-size:16px;font-weight:700">&#8592; Back</button></div></body></html>');
       win.document.close();
@@ -11352,7 +11447,7 @@ async function printInhausReportPdf() {
     await _drawInhausPage(doc, d);
     const bytes = await doc.save();
     if (!win) { snack('⚠ Pop-ups blocked — allow pop-ups for this site'); return; }
-    _showPdfInWindow(win, bytes, 'Inhaus — ' + (d.frNum || d.unit || ''), doc.getPageCount());
+    _showPdfInWindow(win, bytes, 'In-House — ' + (d.frNum || d.unit || ''), doc.getPageCount());
   } catch (e) {
     console.error('printInhausReportPdf:', e);
     if (win) try { win.close(); } catch (x) {}
@@ -11584,7 +11679,7 @@ function printInhausReportHtml() {
   if (!win) { snack('⚠ Allow popups to print'); return; }
   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inhaus - ${S(d.frNum)||'Report'}</title>
+    <title>In-House - ${S(d.frNum)||'Report'}</title>
     <style>
       .ih-print-bar { position:sticky; top:0; z-index:1000; display:flex; gap:12px; align-items:center;
         background:#e8f4e8; border-bottom:1px solid #3a8a3a; padding:10px 12px 10px 100px; font-family:Arial,sans-serif; }
@@ -11616,7 +11711,7 @@ function printInhausReportHtml() {
 
 // ══ js/inhaus.js ══
 
-// ─── Inhaus Helper Functions ────────────────────────────
+// ─── In-House Helper Functions ────────────────────────────
 function ihGetMonthVal(id) {
   const mo = document.getElementById(`${id}-mo`)?.value || '';
   const yr = document.getElementById(`${id}-yr`)?.value || '';
@@ -12924,12 +13019,12 @@ function collectInhausData() {
   };
 }
 
-// saveInhausReport() wrote the Inhaus into the old stand-alone store. It is
-// gone so that nothing can write an Inhaus past the field report again; the
+// saveInhausReport() wrote the In-House into the old stand-alone store. It is
+// gone so that nothing can write an In-House past the field report again; the
 // store is still read once, by migrateInhausIntoReports(), for old devices.
 
 function ihAutoFill() {
-  // Skip auto-fill of frNum if we're editing a specific Inhaus report
+  // Skip auto-fill of frNum if we're editing a specific In-House report
   if (window._editingIhFrNum) return;
   const frEl  = document.getElementById('f-reportnum') || document.getElementById('report-number-display');
   const unitDD = typeof dropdownRegistry !== 'undefined' ? dropdownRegistry['unit'] : null;
@@ -13019,7 +13114,7 @@ function getUnitDigest() {
 }
 function setUnitDigest(m) { try { localStorage.setItem(UNIT_DIGEST_KEY, JSON.stringify(m)); } catch (e) {} }
 
-// Only the fields Prefill and the expiry check read - a full Inhaus record is
+// Only the fields Prefill and the expiry check read - a full In-House record is
 // about 8 KB with its screen snapshot, this is well under 1 KB.
 function ihDigestData(d) {
   if (!d) return null;
@@ -13159,10 +13254,10 @@ function queueReportPush(list) {
 
 // ---- previous visit, and where it comes from -----------------------------
 // The old source was one local slot per unit, and the current visit overwrote
-// it the moment the unit number was typed: fill a unit's Inhaus, start a new
+// it the moment the unit number was typed: fill a unit's In-House, start a new
 // report, type the same unit, and the previous record is already gone -
 // measured. That is why this button answered "nothing to prefill" in normal
-// use. Saved field reports carry their Inhaus inside them, one per report
+// use. Saved field reports carry their In-House inside them, one per report
 // rather than one per unit, and they travel between devices through the
 // cloud, so they are the better source. The old slot stays as a fallback for
 // anything written before this.
@@ -13213,7 +13308,7 @@ async function ihApplyMemory() {
     await fetchUnitHistoryCloud(unitId);
     prev = ihFindPrevInhaus(unitId);
   }
-  if (!prev) { snack('No previous Inhaus found for ' + unitId); return; }
+  if (!prev) { snack('No previous In-House found for ' + unitId); return; }
 
   const src  = prev.reportNum ? ('report ' + prev.reportNum) : 'this device';
   const when = prev.date || prev.when.slice(0, 10) || 'unknown date';
@@ -13309,13 +13404,13 @@ function ihLoadSavedReport(frNum) {
   const r = all.find(rep => rep.frNum === frNum);
   if (!r) return;
   window._editingIhFrNum = frNum;
-  // Populate Inhaus form from saved data
+  // Populate In-House form from saved data
   const setEl = (id, val) => { const el=document.getElementById(id); if(el && val!==undefined) el.value=val||''; };
   setEl('ih-frnum', r.frNum);
   setEl('ih-unit', r.unit);
   // Load the full data via existing load mechanism
   if (typeof ihLoadFromData === 'function') { ihLoadFromData(r); }
-  snack('✔ Loaded Inhaus: ' + frNum);
+  snack('✔ Loaded In-House: ' + frNum);
   // Update select to show loaded
   const sel = document.getElementById('ih-saved-select');
   if (sel) sel.value = frNum;
@@ -13336,8 +13431,8 @@ function ihPopulateSavedSelect() {
   if (current) sel.value = current;
 }
 
-// ── Inhaus as part of the field report ───────────────────────────────
-// The Inhaus sheet is no longer a separate document with its own Save button.
+// ── In-House as part of the field report ───────────────────────────────
+// The In-House sheet is no longer a separate document with its own Save button.
 // It is a second page of the field report: everything typed here is captured
 // and travels with the report, and reopening the report brings it back.
 //
@@ -13348,7 +13443,7 @@ var IH_ROW_TYPES = ['n2', 'lt30', 'inergen', 'co2', 'hose'];
 var IH_TBODY = { n2: 'ih-n2-rows', lt30: 'ih-lt30-rows', inergen: 'ih-inergen-rows',
                  co2: 'ih-co2-rows', hose: 'ih-hose-rows' };
 
-// One-time move of the old standalone Inhaus store into the reports that own
+// One-time move of the old standalone In-House store into the reports that own
 // them: first by Field Report number, then by unit + date for the ones saved
 // before the number was filled in. Nothing is deleted from the old store, so
 // this can be re-run or rolled back.
@@ -13378,7 +13473,7 @@ function migrateInhausIntoReports() {
     });
     saveSavedReports(reports);
     localStorage.setItem(IH_MIGRATION_KEY, '1');
-    console.log('Inhaus migration: ' + byNum + ' by report number, ' + byUnit +
+    console.log('In-House migration: ' + byNum + ' by report number, ' + byUnit +
                 ' by unit+date, ' + orphan + ' left unattached');
   } catch (e) { console.warn('migrateInhausIntoReports:', e); }
 }
@@ -13454,8 +13549,8 @@ function ihAutoSave() {
       window._inhausData = collectInhausData();
       // Per-unit history first. It used to sit after the two early returns
       // below, so nothing was ever recorded until the field report itself had
-      // been saved - and a technician who fills the Inhaus page before saving
-      // got "No previous Inhaus history" from the prefill button forever.
+      // been saved - and a technician who fills the In-House page before saving
+      // got "No previous In-House history" from the prefill button forever.
       if (window._inhausData && window._inhausData.unit) {
         try { saveInhausMemory(window._inhausData.unit, window._inhausData); } catch (e) {}
       }
@@ -13516,7 +13611,7 @@ function ihClearEditing() {
     if (!['ih-saved-select'].includes(el.id)) el.value = '';
   });
   try { ihAutoFill(); } catch(e) {}
-  snack('✚ New Inhaus report');
+  snack('✚ New In-House report');
 }
 
 function initInhausHooks() {
@@ -13706,7 +13801,7 @@ function renderDBTable(type) {
 // know a record the newer edit wins. A deletion is a mark with its own
 // timestamp, so it propagates like any other edit instead of being undone by
 // the next device that still has the record.
-var DB_SYNC_TYPES = ['parts', 'technicians', 'trucks', 'equipment', 'partSets', 'templates', 'contacts', 'webasto', 'hvacLoc'];
+var DB_SYNC_TYPES = ['parts', 'technicians', 'trucks', 'equipment', 'partSets', 'templates', 'contacts', 'webasto', 'hvacLoc', 'tcStarts'];
 
 function dbItemKey(type, item) {
   if (item == null) return '';
@@ -13804,6 +13899,13 @@ function mergeDbList(type, localList, localMeta, cloudList, cloudMeta) {
     if (!m.d) list.push(winner.item);
   });
   Object.keys(allMeta).forEach(k => { if (!meta[k]) meta[k] = allMeta[k]; });
+  // Start times older than six weeks are dropped on every device alike.
+  if (type === 'tcStarts') {
+    const cut = addDaysLocal(isoLocalDate(new Date()), -45);
+    const old = k => String(k).split('|')[0] < cut;
+    Object.keys(meta).forEach(k => { if (old(k)) delete meta[k]; });
+    return { list: list.filter(it => !old(dbItemKey(type, it))), meta };
+  }
   return { list, meta };
 }
 
@@ -14121,7 +14223,7 @@ function initSuperFilterTechs() {
 }
 
 function superRender() {
-  try { supRenderInhausDue(); } catch (e) { console.warn('Inhaus due:', e); }
+  try { supRenderInhausDue(); } catch (e) { console.warn('In-House due:', e); }
   const from  = document.getElementById('sup-date-from')?.value  || '';
   const to    = document.getElementById('sup-date-to')?.value    || '';
   const tech  = document.getElementById('sup-tech-filter')?.value || '';
@@ -14710,22 +14812,27 @@ function loginAs(role) {
 // Full history, newest first. The one-time popup shows only the entry for the
 // version being opened; the "What's new" item in the menu shows all of them.
 var WHATS_NEW = [
+  { v: '4.64', items: [
+    'Works without a signal: the app opens and prints offline, connects again by itself and uploads what was saved meanwhile (the top bar shows how many reports are waiting).',
+    'Start time is shared between devices: asked once per shift, and not at all when your report already has a Time In.',
+    'Time Card takes each technician\u2019s truck from their own line in the shift\u2019s reports.',
+    '\u201cIn-House\u201d spelled correctly; a blue \u201c\uD83D\uDD25 In-House?\u201d blinks in Saved Reports.' ] },
   { v: '4.61', items: [
-    'Saved Reports: \uD83D\uDDA8 Print on other technicians\u2019 reports (with their Inhaus page).',
-    '\uD83D\uDD25 Inhaus / \u2744\ufe0f A/C tags open the saved page of that report; on someone else\u2019s report they open it for viewing.' ] },
+    'Saved Reports: \uD83D\uDDA8 Print on other technicians\u2019 reports (with their In-House page).',
+    '\uD83D\uDD25 In-House / \u2744\ufe0f A/C tags open the saved page of that report; on someone else\u2019s report they open it for viewing.' ] },
   { v: '4.58', items: [
-    'Inhaus prints as a PDF (same size everywhere) and comes in the shift package after its report; big Print buttons at the top and bottom.',
-    'Inhaus: Ansul Seal and TC Stamp tick themselves when a row is filled; Copy moved to the start of the row; a bar shows when the page is not saved.',
-    'Saved Reports: \uD83D\uDD25 Inhaus and \u2744\ufe0f A/C tags open those pages; a blue \u201c\uD83D\uDD25 Inhaus?\u201d marks a semi-annual or recharge report without one (also warned in Time Card).',
-    'Side menu: Inhaus shows the number of the open report and is grey when the report does not call for one.',
-    'Supervisor: \uD83D\uDD25 Inhaus \u2014 coming due (hydros, hoses, tanks, PADs).' ] },
+    'In-House prints as a PDF (same size everywhere) and comes in the shift package after its report; big Print buttons at the top and bottom.',
+    'In-House: Ansul Seal and TC Stamp tick themselves when a row is filled; Copy moved to the start of the row; a bar shows when the page is not saved.',
+    'Saved Reports: \uD83D\uDD25 In-House and \u2744\ufe0f A/C tags open those pages; a blue \u201c\uD83D\uDD25 In-House?\u201d marks a semi-annual or recharge report without one (also warned in Time Card).',
+    'Side menu: In-House shows the number of the open report and is grey when the report does not call for one.',
+    'Supervisor: \uD83D\uDD25 In-House \u2014 coming due (hydros, hoses, tanks, PADs).' ] },
   { v: '4.56', items: [
     'Start time for each technician: asked once per shift at sign-in, chosen in Time Card for anyone who did not sign in.',
     'Each technician gets their own times on the Time Card and on the field reports; a time changed by hand on a report is kept.' ] },
   { v: '4.53', items: [
     'HVAC jobs: A/C & HEAT Inspection Checklist \u2014 Pass/Fail/N/A, All Pass, readings with \u2212 / + buttons, Webasto; prints after the field report.' ] },
   { v: '4.44', from: '4.39', items: [
-    'Inhaus: tank pictures, PAD dates as numbers (expired in red), \u201c\u29c9 = PAD\u201d copy, inspector filled in.',
+    'In-House: tank pictures, PAD dates as numbers (expired in red), \u201c\u29c9 = PAD\u201d copy, inspector filled in.',
     'Search lists stay above the keyboard and keep what you typed.',
     'Work Remaining: COMPLETED / NOT COMPLETED from Job Status.' ] },
   { v: '4.35', from: '4.30', items: [
@@ -15528,7 +15635,7 @@ function reportNumBase(num) {
 }
 
 // Renaming touches everything that refers to a report by its number: the
-// stored record, the Inhaus page inside it, the Time Card rows and the
+// stored record, the In-House page inside it, the Time Card rows and the
 // in-flight editing markers.
 function renameSavedReport(oldNum, newNum) {
   if (!oldNum || !newNum || oldNum === newNum) return;
@@ -16796,7 +16903,7 @@ function scrollViewTop() {
 
 // ── HVAC (A/C & HEAT) inspection checklist ────────────────────────
 // One checklist per field report, kept on the report record as `hvac` - the
-// same way the Inhaus page is - so it saves, syncs and reloads with it. The
+// same way the In-House page is - so it saves, syncs and reloads with it. The
 // page is offered only when the report's Job Type is HVAC.
 var HV_ITEMS = [
   ['1030', 'Visual inspection of heater hoses'],
@@ -17139,7 +17246,7 @@ function hvTyped(k, el) {
   hvSave();
 }
 
-// ---- saving: written into the open field report, like the Inhaus page ----
+// ---- saving: written into the open field report, like the In-House page ----
 var _hvSaveTimer = null;
 function hvSave() {
   window._formDirty = true;
@@ -17403,7 +17510,7 @@ function hvInit() {
 setTimeout(() => { try { hvInit(); hvNavRefresh(); } catch (e) { console.warn('hvInit:', e); } }, 1500);
 
 
-// ── Inhaus: keeping it saved ─────────────────────────────────────────────
+// ── In-House: keeping it saved ─────────────────────────────────────────────
 // The page writes itself into the field report, but only once that report
 // has been saved. Until then a bar at the top says so with a Save button,
 // and leaving the page asks once.
@@ -17413,7 +17520,7 @@ function ihSaveBarRefresh() {
   if (!bar) return;
   if (window._ihUnsaved) {
     bar.className = 'ih-savebar warn';
-    bar.innerHTML = '⚠ This Inhaus page is <b>not saved</b> yet — it is kept with the field report.' +
+    bar.innerHTML = '⚠ This In-House page is <b>not saved</b> yet — it is kept with the field report.' +
       '<button type="button" onclick="ihSaveNow()">💾 Save report now</button>';
   } else {
     const st = document.getElementById('ih-status');
@@ -17433,7 +17540,7 @@ function ihSaveNow() {
   setTimeout(() => { try { ihAutoSave(); } catch (e) {} }, 300);
 }
 
-// ── Sidebar Inhaus item: which report it belongs to, and whether needed ──
+// ── Sidebar In-House item: which report it belongs to, and whether needed ──
 // It shows the open report's number underneath, and turns grey when C1 has
 // no semi-annual / recharge and the page is empty. A grey tap asks first.
 function ihNeedsNow() {
@@ -17451,15 +17558,15 @@ function ihNavRefresh() {
   try { has = ihHasPrintData(window._inhausData); } catch (e) {}
   const grey = !has && !ihNeedsNow();
   nav.classList.toggle('ih-not-needed', grey);
-  nav.title = grey ? 'This report does not call for an Inhaus page (no semi-annual / recharge in C1)' :
-    (num ? 'Inhaus for ' + num : 'Inhaus Report');
+  nav.title = grey ? 'This report does not call for an In-House page (no semi-annual / recharge in C1)' :
+    (num ? 'In-House for ' + num : 'In-House Report');
 }
 function ihNavClick() {
   ihNavRefresh();
   const nav = document.getElementById('nav-inhaus');
   if (nav && nav.classList.contains('ih-not-needed') && window._currentView !== 'inhaus') {
     const num = (document.getElementById('f-reportnum')?.value || '').trim();
-    if (!confirm('This report' + (num ? ' (' + num + ')' : '') + ' does not call for an Inhaus page \u2014 C1 has no semi-annual or recharge.\n\nOpen the Inhaus page anyway?')) return;
+    if (!confirm('This report' + (num ? ' (' + num + ')' : '') + ' does not call for an In-House page \u2014 C1 has no semi-annual or recharge.\n\nOpen the In-House page anyway?')) return;
   }
   switchView('inhaus');
 }
@@ -17502,7 +17609,7 @@ async function srPrintReport(i) {
     (await merged.copyPages(src, src.getPageIndices())).forEach(pg => merged.addPage(pg));
     if (ihHasPrintData(r.inhaus)) {
       try { await _drawInhausPage(merged, Object.assign({}, r.inhaus, { frNum: r.reportNum || r.inhaus.frNum, unit: r.unit || r.inhaus.unit })); }
-      catch (e) { console.warn('Inhaus page:', e); }
+      catch (e) { console.warn('In-House page:', e); }
     }
     const bytes = await merged.save();
     _showPdfInWindow(win, bytes, 'Field Report — ' + (r.reportNum || ''), merged.getPageCount());
@@ -17523,17 +17630,17 @@ async function srPreviewPart(r, part) {
     if (part === 'hvac') await _drawHvacPage(doc, r);
     else await _drawInhausPage(doc, Object.assign({}, r.inhaus, { frNum: r.reportNum || (r.inhaus || {}).frNum, unit: r.unit || (r.inhaus || {}).unit }));
     const bytes = await doc.save();
-    _showPdfInWindow(win, bytes, (part === 'hvac' ? 'A/C Checklist \u2014 ' : 'Inhaus \u2014 ') + (r.reportNum || ''), doc.getPageCount(), { preview: true });
+    _showPdfInWindow(win, bytes, (part === 'hvac' ? 'A/C Checklist \u2014 ' : 'In-House \u2014 ') + (r.reportNum || ''), doc.getPageCount(), { preview: true });
     snack('\uD83D\uDD12 ' + (r.reportNum || '') + ' belongs to ' + (reportOwner(r) || 'another technician') + ' \u2014 view only');
   } catch (e) { try { win.close(); } catch (x) {} snack('\u26a0 ' + e.message); }
 }
 
-// ── Fire-suppression reports without an Inhaus page ─────────────────────
+// ── Fire-suppression reports without an In-House page ─────────────────────
 // Shown above the Time Card's print button, so it is seen before the shift
 // package goes to the printer. Nothing is blocked.
 var IH_FS_PART = /\bACT\d|ansul|cartridge|nitrogen|\bN2\b|\bLT-?(A-)?\d|\bPAD\b|actuator|\bLVS\b|A-?101|\b210\b/i;
 function ihReportNeedsInhaus(r) {
-  // Only jobs that call for the Inhaus page by name in C1: a semi-annual
+  // Only jobs that call for the In-House page by name in C1: a semi-annual
   // (inspection) or a recharge. Parts alone flagged almost every report.
   if (!r || ihHasPrintData(r.inhaus)) return false;
   const type = String(r.type || r.jobType || '');
@@ -17551,13 +17658,13 @@ function tcInhausWarnRefresh() {
   } catch (e) {}
   if (!miss.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
   el.style.display = '';
-  el.innerHTML = '🔥 No Inhaus page yet: ' + miss.map(m =>
+  el.innerHTML = '🔥 No In-House page yet: ' + miss.map(m =>
     '<a href="#" onclick="event.preventDefault();srOpenPart(' + m.i + ',\'inhaus\')">' + escapeHtml(m.num) + '</a>').join(', ') +
     ' <span style="font-weight:400;color:#7a5a00">— tap to fill it in, or print without it.</span>';
 }
 
-// ── Supervisor: Inhaus items coming due ───────────────────────────────────
-// From each unit's latest Inhaus page: cylinder hydros, hose replacement,
+// ── Supervisor: In-House items coming due ───────────────────────────────────
+// From each unit's latest In-House page: cylinder hydros, hose replacement,
 // tank hydro (12 years) and PAD dates (5 years). Overdue first.
 function ihParseYM(v) {
   v = String(v || '').replace(/[★*\s]/g, '');
@@ -17620,7 +17727,7 @@ function supRenderInhausDue() {
 
 function switchView(view) {
   if (window._currentView === 'inhaus' && view !== 'inhaus' && window._ihUnsaved) {
-    if (confirm('The Inhaus page is not saved yet. Save the field report now?')) { try { ihSaveNow(); } catch (e) {} }
+    if (confirm('The In-House page is not saved yet. Save the field report now?')) { try { ihSaveNow(); } catch (e) {} }
   }
   window._currentView = view;
   // A portaled dropdown belongs to the view that opened it.
@@ -18131,7 +18238,7 @@ document.addEventListener('keydown', e => {
 });
 setTimeout(() => { try { repairDuplicateNumbers(null); } catch (e) {} }, 3000);
 // Sizes set by Copy or Prefill change the hidden list directly; keep the
-// picture next to it in step while the Inhaus page is open.
+// picture next to it in step while the In-House page is open.
 setInterval(() => {
   const v = document.getElementById('view-inhaus');
   if (v && v.style.display !== 'none' && !document.hidden) { try { ihPickerRefreshAll(); } catch (e) {} }
@@ -18201,7 +18308,7 @@ function ihIsExpiringSoon(hydroVal) {
   return s === 'expired' || s === 'due' || s === 'soon';
 }
 
-// Scans the unit's Inhaus history (it now travels inside the field reports)
+// Scans the unit's In-House history (it now travels inside the field reports)
 // and returns only what needs action: due within a month, or already past.
 // Accepts the shapes a month is stored in: "2029-06", "06/2029", "06/2029 ★".
 function ihParseMonth(v) {
@@ -18284,7 +18391,7 @@ function renderExpiryWarning() {
   box.style.background  = bad ? '#fdecea' : '#fff8e6';
   box.style.color       = bad ? '#7b241c' : '#6b4a12';
   box.innerHTML = '<b>' + (bad ? '\u26d4' : '\u26a0') + ' Replacement due on ' + escapeHtml(unit) +
-    '</b> \u2014 from the last Inhaus<br>' +
+    '</b> \u2014 from the last In-House<br>' +
     list.map(w => '\u2022 ' + escapeHtml(w.label) +
       (w.size ? ' (' + escapeHtml(w.size) + ')' : '') + ' \u2014 ' + escapeHtml(w.text) +
       ' [' + escapeHtml(w.due) + ']').join('<br>');
@@ -18300,7 +18407,7 @@ function checkC1ForSemiannual() {
   banner.id = 'inhaus-suggest';
   banner.style.cssText = 'background:#fff8e1;border:1px solid #f0c000;border-radius:8px;padding:10px 16px;margin-top:8px;display:flex;align-items:center;gap:10px;font-size:13px';
   banner.innerHTML = `<span style="font-size:18px">🔥</span>
-    <span>Semiannual detected — open <strong>Inhaus Report</strong>?</span>
+    <span>Semiannual detected — open <strong>In-House Report</strong>?</span>
     <button class="btn-add" onclick="switchView('inhaus');ihAutoFill();this.closest('#inhaus-suggest').remove()" style="margin:0;background:var(--accent);color:var(--navy)">Open →</button>
     <button class="btn-icon" onclick="this.closest('#inhaus-suggest').remove()" style="margin-left:auto">✕</button>`;
   document.getElementById('f-c1')?.parentElement?.appendChild(banner);
@@ -18558,7 +18665,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // literal too (so they read correctly if this script ever fails early),
   // but they are overwritten from APP_VER here — before, all three were
   // hand-edited separately and the badge sat at 3.36 for five releases.
-  const APP_VER = '4.63';
+  const APP_VER = '4.64';
   try {
     const _vb = document.getElementById('app-ver-badge');
     if (_vb) _vb.textContent = 'v' + APP_VER;
@@ -18669,7 +18776,7 @@ document.addEventListener('DOMContentLoaded', function() {
   setTimeout(function() {
     try { initLogin(); } catch(e) {}
     try { initInhausHooks(); } catch(e) {}
-    // Init Inhaus default rows
+    // Init In-House default rows
     try {
       if (!document.getElementById('ih-n2-rows')?.hasChildNodes()) {
         ihAddRow('ih-n2-rows','n2');
