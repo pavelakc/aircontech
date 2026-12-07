@@ -1109,6 +1109,19 @@
   .pw-head{background:#fff8e1;padding:7px 12px;font-size:12px;color:#7a5a00;font-weight:700}
   .pw-item{padding:8px 12px;border-top:1px solid #eef1f5;font-size:12.5px;cursor:pointer;color:#1a3560;font-weight:600}
   .pw-item:hover{background:#f3f8ff}.pw-item span{color:#8a96a8;font-size:11px;font-weight:400}
+
+  #pa-box{margin:10px 0 6px;border:1.5px solid #f3d29b;background:#fffaf0;border-radius:10px;padding:6px 12px 9px}
+  .pa-row{font-size:12.5px;color:#5a4500;margin-top:5px;line-height:2}
+  .pa-row b{color:#5a4500}
+  .pa-need{color:#a33a00}.pa-need>b{color:#a33a00}
+  .pa-chip{display:inline-flex;align-items:center;gap:5px;margin:2px 6px 2px 0;background:#fff;border:1.5px solid #1a3560;border-radius:16px;padding:3px 10px;font-size:12px;color:#1a3560;cursor:pointer;line-height:1.4;vertical-align:middle}
+  .pa-chip b{color:#1a3560}.pa-chip.pref{background:#e8f0ff;border-width:2px}.pa-chip.dim{opacity:.5}
+  .pa-plus{background:#1a3560;color:#fff;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .pa-d{color:#556;font-weight:400}.pa-t{background:#eef1f5;border-radius:8px;padding:0 6px;font-size:11px;font-weight:700}
+  .pa-pc{background:#e3f5e9;color:#1e7a3c;border-radius:8px;padding:0 6px;font-size:11px;font-weight:700}
+  .pa-die{font-size:11px;color:#8a7a50}
+  .pa-kit{border-top:1px dashed #f3d29b;padding-top:4px;color:#334}.pa-kit b{color:#1a3560}.pa-have{color:#1e7a3c;text-decoration:line-through}
+  .pa-kitbtn{margin-left:6px;background:#1a3560;color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}
   .sr-tag.ih-missing.blink-on { animation:ihTagBlink .55s ease-in-out 5; }
   .sr-tag.ih-missing { background:#1a5fb4; color:#fff; border-color:#1a5fb4; filter:hue-rotate(0deg); }
   .sr-tag { margin-left:6px; background:#eef3fb; color:#1a3560; border:1px solid #9fb3d1; border-radius:3px;
@@ -5531,6 +5544,12 @@ function findReportIndexById(all, id) {
 }
 
 function saveCurrentReport() {
+  try {
+    const hp = paHoseProblems();
+    if (hp.length && !window._paHoseOk && !confirm(hp.join(', ') + ' without crimps.\n\nOK \u2014 save anyway\nCancel \u2014 add the crimps first')) {
+      document.getElementById('pa-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+    }
+  } catch (e) {}
   // A copy still carrying the WO # and Notification # of the report it came
   // from: asked once whether they are meant to stay.
   try {
@@ -6215,6 +6234,9 @@ var PART_UNIT_SEED = {
   'ACT522006': 'Ft',   // Linear Detector
   'ACT301058': 'Ft',   // 5/8 Silicone Heater Hose
   'ACT301314': 'Ft',   // 5/8 Heater Hose (Black)
+  'ACT601004': 'Ft',   // Red FS Hose #4 - billed per ft
+  'ACT601008': 'Ft',   // Red FS Hose #8
+  'ACT601012': 'Ft',   // Red FS Hose #12
 };
 
 // Resolution order, lowest priority first: the built-in seed, then the Unit
@@ -18039,7 +18061,7 @@ function frxWire() {
   if (!view) return;
   window._frxWired = true;
   let t = 0;
-  const kick = () => { clearTimeout(t); t = setTimeout(() => { try { frpRefresh(); uhRender(); } catch (e) { console.warn('frx:', e); } }, 250); };
+  const kick = () => { clearTimeout(t); t = setTimeout(() => { try { frpRefresh(); uhRender(); paRender(); } catch (e) { console.warn('frx:', e); } }, 250); };
   ['input', 'change', 'click'].forEach(ev => view.addEventListener(ev, kick, true));
   ['c2', 'c3'].forEach(f => {
     const ta = document.getElementById('f-' + f);
@@ -18052,7 +18074,7 @@ function frxWire() {
   document.querySelector('.content')?.addEventListener('scroll', frpPin, { passive: true });
   window.addEventListener('resize', frpPin);
   // Loading, clearing and syncing change the form without a keystroke.
-  setInterval(() => { if (window._currentView === 'fr' && !document.hidden) { try { frpRefresh(); uhRender(); } catch (e) {} } }, 2000);
+  setInterval(() => { if (window._currentView === 'fr' && !document.hidden) { try { frpRefresh(); uhRender(); paRender(); } catch (e) {} } }, 2000);
   kick();
 }
 
@@ -18255,6 +18277,155 @@ function supIhExport(kind) {
     '</td><td style="color:' + (x.left < 0 ? '#c0392b' : '#a35a00') + ';font-weight:700">' + st(x) + '</td><td>' + escapeHtml((x.r && x.r.date) || '') + '</td></tr>').join('');
   openPrintWindow('<h2 style="color:#1a3560;margin:0 0 8px">Coming due — ' + isoLocalDate(new Date()) + '</h2>' +
     '<table style="width:100%;border-collapse:collapse;font:13px Arial" border="1" cellpadding="5"><tr style="background:#1a3560;color:#fff"><th>Unit</th><th>Item</th><th>Due</th><th>Status</th><th>Last In-House</th></tr>' + rows + '</table>', 'Coming due');
+}
+
+
+// ══ Parts advisor ══════════════════════════════════════════════════════
+// Under the parts table: what usually goes with the parts already listed,
+// the usual kit for the C1, and the crimps every hose needs. Worked out on
+// the tablet from the reports it already holds - nothing is downloaded.
+//
+// Hoses are never fitted without crimps at both ends. Which crimp depends on
+// the system: Dry Chem (A-101) takes MNPT, LVS takes female JIC swivel.
+var PA_HOSES = {
+  'ACT601004': { sz: 4,  dry: 'ACT611004M', lvs: 'ACT612004F', clamp: 'ACT542004', die: 'red' },
+  'ACT601008': { sz: 8,  dry: 'ACT611008M', lvs: 'ACT612008F', clamp: 'ACT542008', die: 'black' },
+  'ACT601012': { sz: 12, dry: 'ACT611002M', lvs: 'ACT612012F', clamp: 'ACT542012', die: 'green/white' },
+};
+var PA_KITS = [['SEMI ANNUAL', /semi[\s-]?annual/i], ['RECHARGE', /recharg/i], ['ANNUAL', /\bannual\b/i], ['WINTERIZATION', /winteri[sz]/i]];
+function paNorm(pn) { return String(pn || '').trim().toUpperCase(); }
+function paStats() {
+  const all = loadSavedReports() || [];
+  const key = all.length + '|' + (all[0] && all[0].savedAt);
+  if (window._paStats && window._paStats.key === key) return window._paStats;
+  const cnt = {}, pair = {}, qty = {};
+  let n = 0;
+  const kits = {};
+  all.forEach(r => {
+    const set = [...new Set((r.parts || []).map(p => paNorm(p.partNo)).filter(Boolean))];
+    (r.parts || []).forEach(p => { const k = paNorm(p.partNo); if (!k) return; const q = String(p.qty || 1); (qty[k] = qty[k] || {})[q] = ((qty[k] || {})[q] || 0) + 1; });
+    if (!set.length) return;
+    n++;
+    set.forEach(a => {
+      cnt[a] = (cnt[a] || 0) + 1;
+      set.forEach(b => { if (a !== b) { const m = pair[a] || (pair[a] = {}); m[b] = (m[b] || 0) + 1; } });
+    });
+    const kit = PA_KITS.find(k => k[1].test(r.c1 || ''));
+    if (kit) { const g = kits[kit[0]] || (kits[kit[0]] = { n: 0, cnt: {} }); g.n++; set.forEach(a => g.cnt[a] = (g.cnt[a] || 0) + 1); }
+  });
+  const usualQty = {};
+  Object.keys(qty).forEach(k => { usualQty[k] = +Object.entries(qty[k]).sort((a, b) => b[1] - a[1])[0][0] || 1; });
+  return (window._paStats = { key, n, cnt, pair, usualQty, kits });
+}
+function paDesc(pn) {
+  const p = (getPartsDB() || []).find(x => paNorm(x.partNo) === pn);
+  return p ? (p.desc || '') : '';
+}
+function paCurrent() {
+  return (partRows || []).map(id => paNorm(partData[id] && partData[id].partNo)).filter(Boolean);
+}
+function paSystem() {
+  const t = [frpVal('f-c1'), frpVal('f-c2'), frpVal('f-c3')].join(' ');
+  let lvs = /\bLVS\b|liquid|wet\b|LT-?A-?101-?(?:125|250)?\s*LVS/i.test(t), dry = /A-?101|dry\s*chem|\bdry\b|foray|\b210\b/i.test(t);
+  // The In-House page knows best when it is filled: LVS nozzles or tanks, dry
+  // nozzles or tanks.
+  try {
+    const d = collectInhausData() || {};
+    const full = rows => (rows || []).some(r => r && (r.size || Object.values(r).some(v => v && v !== true)));
+    if ((d.nozzles && d.nozzles.lvs) || full(d.lvsTanks)) lvs = true;
+    if ((d.nozzles && d.nozzles.dry) || full(d.dryTanks)) dry = true;
+  } catch (e) {}
+  return lvs && !dry ? 'lvs' : dry && !lvs ? 'dry' : '';
+}
+function paRender() {
+  const table = document.getElementById('parts-body')?.closest('table');
+  if (!table) return;
+  let box = document.getElementById('pa-box');
+  if (!box) { box = document.createElement('div'); box.id = 'pa-box'; table.parentElement.insertBefore(box, table.nextSibling); }
+  const cur = paCurrent(), have = new Set(cur);
+  const S = paStats();
+  const chip = (pn, q, extra, cls) => '<button type="button" class="pa-chip' + (cls ? ' ' + cls : '') + '" onclick="paAdd(\'' + pn + '\',' + (q || 1) + ')"><span class="pa-plus">+</span>' +
+    (q > 1 ? q + '× ' : '') + '<b>' + escapeHtml(pn) + '</b> <span class="pa-d">' + escapeHtml(paDesc(pn).slice(0, 34)) + '</span>' + (extra || '') + '</button>';
+  const parts = [];
+
+  // 1. Hoses and their crimps - always, not a matter of statistics.
+  const sys = paSystem();
+  cur.forEach(pn => {
+    const h = PA_HOSES[pn];
+    if (!h) return;
+    if (have.has(h.dry) || have.has(h.lvs)) { if (!have.has(h.clamp)) parts.push('<div class="pa-row">🔧 Hose #' + h.sz + ' — P-Clamp? ' + chip(h.clamp, 1) + '</div>'); return; }
+    parts.push('<div class="pa-row pa-need">⚠ <b>Hose #' + h.sz + ' needs crimps on both ends:</b> ' +
+      chip(h.dry, 2, ' <span class="pa-t">Dry Chem</span>', sys === 'lvs' ? 'dim' : (sys === 'dry' ? 'pref' : '')) +
+      chip(h.lvs, 2, ' <span class="pa-t">LVS</span>', sys === 'dry' ? 'dim' : (sys === 'lvs' ? 'pref' : '')) +
+      (have.has(h.clamp) ? '' : chip(h.clamp, 1)) + ' <span class="pa-die">crimper dies: ' + h.die + '</span></div>');
+  });
+  Object.keys(PA_HOSES).forEach(hp => {
+    const h = PA_HOSES[hp];
+    if (!have.has(hp) && (have.has(h.dry) || have.has(h.lvs)))
+      parts.push('<div class="pa-row pa-need">⚠ <b>#' + h.sz + ' crimps without hose:</b> ' + chip(hp, 1, ' <span class="pa-t">per ft</span>') + '</div>');
+  });
+
+  // 2. What usually goes with what is listed. "Usually" means at least 60% of
+  // the time, and more often than in reports in general - so the standard
+  // N2 kit is not offered with every hose.
+  if (cur.length && S.n >= 20) {
+    const best = {};
+    cur.forEach(a => {
+      const ca = S.cnt[a] || 0, m = S.pair[a] || {};
+      if (ca < 3) return;
+      Object.keys(m).forEach(c => {
+        if (have.has(c) || m[c] < 3) return;
+        const conf = m[c] / ca, base = (S.cnt[c] || 0) / S.n, lift = base ? conf / base : 0;
+        if (conf < 0.6 || (lift < 1.3 && conf < 0.85)) return;
+        if (!best[c] || conf > best[c].conf) best[c] = { conf, from: a };
+      });
+    });
+    const list = Object.entries(best).sort((a, b) => b[1].conf - a[1].conf).slice(0, 6);
+    if (list.length) parts.push('<div class="pa-row">💡 <b>Usually goes with ' + escapeHtml(cur.slice(0, 2).join(' + ')) + (cur.length > 2 ? '…' : '') + ':</b> ' +
+      list.map(([c, v]) => chip(c, S.usualQty[c] || 1, ' <span class="pa-pc">' + Math.round(v.conf * 100) + '%</span>')).join('') + '</div>');
+  }
+
+  // 3. The usual kit for the kind of job in C1.
+  const kit = PA_KITS.find(k => k[1].test(frpVal('f-c1')));
+  const g = kit && S.kits[kit[0]];
+  if (g && g.n >= 5) {
+    const kp = Object.keys(g.cnt).filter(p => g.cnt[p] / g.n >= 0.6).sort((a, b) => g.cnt[b] - g.cnt[a]);
+    const miss = kp.filter(p => !have.has(p));
+    if (kp.length && miss.length) parts.push('<div class="pa-row pa-kit">📦 C1 says <b>' + kit[0] + '</b> — usual kit: ' +
+      kp.map(p => '<span class="' + (have.has(p) ? 'pa-have' : '') + '">' + escapeHtml(p.replace(/^ACT/, '')) + '</span>').join(' · ') +
+      ' <button type="button" class="pa-kitbtn" onclick="paAddKit()">Add missing (' + miss.length + ')</button></div>');
+    box._kit = miss;
+  } else box._kit = [];
+
+  const html = parts.join('');
+  if (box._html === html) return;
+  box._html = html;
+  box.innerHTML = html;
+  box.style.display = html ? '' : 'none';
+}
+function paAdd(pn, qty) {
+  // An empty row is filled first; otherwise a new one is added.
+  let id = (partRows || []).find(i => !(partData[i] && partData[i].partNo) && !document.getElementById(`pdesc-${i}`)?.value?.trim());
+  if (!id) { addPartRow(); id = partIdCounter; }
+  const desc = paDesc(pn);
+  const qEl = document.getElementById(`qty-${id}`), dEl = document.getElementById(`pdesc-${id}`);
+  if (qEl) qEl.value = qty || 1;
+  if (dEl) dEl.value = desc;
+  partData[id] = { qty: qty || 1, partNo: pn, desc, unit: '' };
+  try { applyPartUnitToRow(id); } catch (e) {}
+  const dd = dropdownRegistry[`part-${id}`];
+  if (dd) { dd.selected = { _custom: true, value: pn }; dd.input.value = pn; dd.wrap.classList.add('has-value'); }
+  window._formDirty = true;
+  paRender();
+}
+function paAddKit() {
+  const box = document.getElementById('pa-box');
+  (box && box._kit || []).forEach(p => paAdd(p, (paStats().usualQty[p]) || 1));
+}
+// Before saving: a hose without crimps is almost certainly a missed line.
+function paHoseProblems() {
+  const have = new Set(paCurrent());
+  return Object.keys(PA_HOSES).filter(hp => have.has(hp) && !have.has(PA_HOSES[hp].dry) && !have.has(PA_HOSES[hp].lvs)).map(hp => 'Hose #' + PA_HOSES[hp].sz);
 }
 
 // Someone else's report: printed as it was saved, without opening it.
